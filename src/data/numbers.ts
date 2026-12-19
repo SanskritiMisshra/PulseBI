@@ -164,6 +164,63 @@ export const SALES_TOP_CITIES = [
   { city: "Philadelphia", state: "Pennsylvania", salesLabel: "≈ $109k", approx: true },
 ] as const;
 
+/**
+ * State-level cumulative Sales ($k) vs Profit ($k) digitized from Chart #10
+ * (`10_state_sales_vs_profit_scatter.png`) and cross-checked with Chart #08 & md §5.9.
+ * Every coordinate MUST render with `≈`.
+ */
+export const SALES_STATE_SCATTER = [
+  { state: "California", salesK: 457.7, profitK: 76.4, region: "West" },
+  { state: "New York", salesK: 310.9, profitK: 74.0, region: "East" },
+  { state: "Texas", salesK: 170.2, profitK: -25.7, region: "Central" },
+  { state: "Washington", salesK: 138.6, profitK: 33.4, region: "West" },
+  { state: "Pennsylvania", salesK: 116.5, profitK: -15.6, region: "East" },
+  { state: "Florida", salesK: 89.5, profitK: -3.4, region: "South" },
+  { state: "Illinois", salesK: 80.2, profitK: -12.6, region: "Central" },
+  { state: "Ohio", salesK: 78.3, profitK: -17.0, region: "East" },
+  { state: "Michigan", salesK: 76.3, profitK: 24.5, region: "Central" },
+  { state: "Virginia", salesK: 70.6, profitK: 18.6, region: "South" },
+  { state: "North Carolina", salesK: 55.6, profitK: -7.5, region: "South" },
+  { state: "Indiana", salesK: 53.6, profitK: 18.4, region: "Central" },
+  { state: "Georgia", salesK: 49.1, profitK: 16.3, region: "South" },
+  { state: "Kentucky", salesK: 36.6, profitK: 11.2, region: "South" },
+  { state: "New Jersey", salesK: 35.8, profitK: 9.8, region: "East" },
+  { state: "Arizona", salesK: 35.3, profitK: -3.4, region: "West" },
+  { state: "Wisconsin", salesK: 32.1, profitK: 8.4, region: "Central" },
+  { state: "Colorado", salesK: 32.1, profitK: -6.5, region: "West" },
+  { state: "Tennessee", salesK: 30.7, profitK: -5.3, region: "South" },
+  { state: "Minnesota", salesK: 29.9, profitK: 10.8, region: "Central" },
+  { state: "Massachusetts", salesK: 28.6, profitK: 6.8, region: "East" },
+  { state: "Delaware", salesK: 27.5, profitK: 10.0, region: "East" },
+  { state: "Maryland", salesK: 23.7, profitK: 7.0, region: "East" },
+  { state: "Rhode Island", salesK: 22.6, profitK: 7.3, region: "East" },
+  { state: "Missouri", salesK: 22.2, profitK: 6.4, region: "Central" },
+  { state: "Oklahoma", salesK: 19.7, profitK: 4.9, region: "Central" },
+  { state: "Alabama", salesK: 19.5, profitK: 5.8, region: "South" },
+  { state: "Oregon", salesK: 17.4, profitK: -1.2, region: "West" },
+  { state: "Nevada", salesK: 16.7, profitK: 3.3, region: "West" },
+  { state: "Connecticut", salesK: 13.4, profitK: 3.5, region: "East" },
+  { state: "Arkansas", salesK: 11.7, profitK: 4.0, region: "South" },
+  { state: "Utah", salesK: 11.2, profitK: 2.5, region: "West" },
+  { state: "Mississippi", salesK: 10.8, profitK: 3.2, region: "South" },
+  { state: "Louisiana", salesK: 9.2, profitK: 2.2, region: "South" },
+  { state: "Vermont", salesK: 8.9, profitK: 2.2, region: "East" },
+  { state: "South Carolina", salesK: 8.5, profitK: 1.8, region: "South" },
+  { state: "Nebraska", salesK: 7.5, profitK: 2.0, region: "Central" },
+  { state: "New Hampshire", salesK: 7.3, profitK: 1.7, region: "East" },
+  { state: "Montana", salesK: 5.6, profitK: 1.8, region: "West" },
+  { state: "New Mexico", salesK: 4.8, profitK: 1.2, region: "West" },
+  { state: "Iowa", salesK: 4.6, profitK: 1.2, region: "Central" },
+  { state: "Idaho", salesK: 4.4, profitK: 0.8, region: "West" },
+  { state: "Kansas", salesK: 2.9, profitK: 0.8, region: "Central" },
+  { state: "District of Columbia", salesK: 2.9, profitK: 1.1, region: "East" },
+  { state: "Wyoming", salesK: 1.6, profitK: 0.1, region: "West" },
+  { state: "South Dakota", salesK: 1.3, profitK: 0.4, region: "Central" },
+  { state: "Maine", salesK: 1.3, profitK: 0.5, region: "East" },
+  { state: "West Virginia", salesK: 1.2, profitK: 0.2, region: "East" },
+  { state: "North Dakota", salesK: 0.9, profitK: 0.2, region: "Central" },
+] as const;
+
 /* =========================================================================
    21.2 TRAFFIC — Website Traffic & Conversion Prediction (2,000 × 7)
    ========================================================================= */
@@ -297,6 +354,47 @@ export const TRAFFIC_OVERFITTING = {
   targetCapPct: 88.65,
   belowCapPct: 11.35,
 } as const;
+
+/**
+ * Below-cap test points directly read from Chart #09 (`09_rf_actual_vs_predicted.png`,
+ * rescaled ÷100 Conversion Rate where 0.010 = 100%).
+ */
+export const TRAFFIC_ACTUAL_PRED_BELOW_CAP: readonly { actual: number; predicted: number }[] = [
+  { actual: 0.0051, predicted: 0.00871 },
+  { actual: 0.00626, predicted: 0.00988 },
+  { actual: 0.00687, predicted: 0.00912 },
+  { actual: 0.00707, predicted: 0.00736 },
+  { actual: 0.00715, predicted: 0.00737 },
+  { actual: 0.00716, predicted: 0.00984 },
+  { actual: 0.00725, predicted: 0.0090 },
+  { actual: 0.00734, predicted: 0.00907 },
+  { actual: 0.00777, predicted: 0.00906 },
+  { actual: 0.00783, predicted: 0.00875 },
+  { actual: 0.00798, predicted: 0.0090 },
+  { actual: 0.00801, predicted: 0.00813 },
+  { actual: 0.00809, predicted: 0.00914 },
+  { actual: 0.0082, predicted: 0.00968 },
+  { actual: 0.00829, predicted: 0.0082 },
+  { actual: 0.00851, predicted: 0.00837 },
+  { actual: 0.00851, predicted: 0.00889 },
+  { actual: 0.00854, predicted: 0.00877 },
+  { actual: 0.00857, predicted: 0.00951 },
+  { actual: 0.00878, predicted: 0.00938 },
+  { actual: 0.00884, predicted: 0.00964 },
+  { actual: 0.00895, predicted: 0.00995 },
+  { actual: 0.00908, predicted: 0.0099 },
+  { actual: 0.00912, predicted: 0.00983 },
+  { actual: 0.00917, predicted: 0.00993 },
+  { actual: 0.00919, predicted: 0.0099 },
+  { actual: 0.00933, predicted: 0.00981 },
+  { actual: 0.00941, predicted: 0.00892 },
+  { actual: 0.00961, predicted: 0.00997 },
+  { actual: 0.00963, predicted: 0.00942 },
+  { actual: 0.00969, predicted: 0.00972 },
+  { actual: 0.00979, predicted: 0.00973 },
+  { actual: 0.00981, predicted: 0.00991 },
+  { actual: 0.00982, predicted: 0.00921 },
+];
 
 export const TRAFFIC_IMPROVED_PIPELINE_CODE = `import numpy as np, pandas as pd, matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split, cross_validate, KFold

@@ -23,6 +23,7 @@ import {
 } from "@/data/numbers";
 import { PROJECTS } from "@/data/projects";
 import { ChartFrame } from "./ChartFrame";
+import { SalesSubCategoryBrushPanel } from "@/components/charts/InteractiveScatterCharts";
 import { Land, Segmented } from "@/components/ui/corbel-primitives";
 import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
 import { cn } from "@/lib/utils";
@@ -444,8 +445,13 @@ export function SalesExplore() {
         </Land>
       </div>
 
+      {/* Interactive Bjork ScatterBrush: 17 Sub-Categories Sales vs Profit */}
+      <Land i={5} className="cb-pane p-5 sm:p-6" label="Sub-category sales vs profit scatter brush">
+        <SalesSubCategoryBrushPanel />
+      </Land>
+
       {/* Recommendations Board */}
-      <Land i={5} className="cb-pane p-5 sm:p-6" label="Business recommendations">
+      <Land i={6} className="cb-pane p-5 sm:p-6" label="Business recommendations">
         <h2 className="font-display text-lg font-bold">Business Recommendations (md §7)</h2>
         <p className="cb-faint mt-0.5 text-xs">
           Each recommendation links directly to the supporting notebook visual(s).

@@ -58,12 +58,12 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.keyboard.press("1");
   await expect(page).toHaveURL(/#\/sales\/gallery/);
   await expect(page.getByText("20 of 20 charts")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Live \(4\)/ })).toBeVisible();
-  await page.getByRole("button", { name: /Live \(4\)/ }).click();
-  await expect(page.getByText("4 of 20 charts")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Live \(5\)/ })).toBeVisible();
+  await page.getByRole("button", { name: /Live \(5\)/ }).click();
+  await expect(page.getByText("5 of 20 charts")).toBeVisible();
   await page.waitForTimeout(450);
   await page.screenshot({ path: "docs/screenshots/09-gallery-live-pies-dark-1280.png", fullPage: true });
-  await page.getByRole("button", { name: /Live \(4\)/ }).click();
+  await page.getByRole("button", { name: /Live \(5\)/ }).click();
 
   // Inline sub-view PillTabs (Gallery | Story) -> verify Story Mode renders live interactive pie #01 and sunburst #02
   const subViewNav = page.getByRole("navigation", { name: "Sales sub-view switcher" });
@@ -87,6 +87,23 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.waitForTimeout(450);
   await page.screenshot({ path: "docs/screenshots/13-lightbox-sunburst02-zoomed-dark-1280.png" });
   await page.getByRole("button", { name: "All Categories" }).click();
+
+  // Lightbox deep link (#10 Bjork ScatterBrush: State Sales vs Profit -> brush loss-makers)
+  await page.goto("./#/sales/gallery/10");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.getByRole("button", { name: /Brush loss-makers \(10\)/ }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/screenshots/14-lightbox-scatter10-brush-dark-1280.png" });
+
+  // Traffic Lightbox deep link (#09 Bjork ScatterBrush: Actual vs Predicted -> brush low-actual)
+  await page.goto("./#/traffic/gallery/09");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.getByRole("button", { name: /Brush low-actual rows \(34\)/ }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/screenshots/15-lightbox-traffic09-scatter-dark-1280.png" });
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeHidden();
+  await page.goto("./#/sales/gallery");
 
   // Lightbox deep link (#03 interactive pie with Loss-makers spotlight + toggle to Pie)
   await page.goto("./#/sales/gallery/03");

@@ -6,6 +6,11 @@ import {
   SalesSubCategoryPieChart,
 } from "./SalesPieCharts";
 import { SalesSunburstChart } from "./InteractiveSunburstChart";
+import {
+  SalesStateScatterChart,
+  TrafficActualPredScatterChart,
+  TrafficDurationScatterChart,
+} from "./InteractiveScatterCharts";
 
 export interface InteractiveChartEntry {
   kindLabel: string;
@@ -34,9 +39,21 @@ const REGISTRY: Record<string, InteractiveChartEntry> = {
     kindLabel: "Interactive Pie",
     Component: SalesSubCategoryPieChart,
   },
+  "sales:10": {
+    kindLabel: "Scatter Brush",
+    Component: SalesStateScatterChart,
+  },
   "sales:11": {
     kindLabel: "Interactive Pie",
     Component: SalesDiscountPieChart,
+  },
+  "traffic:04": {
+    kindLabel: "Scatter Brush",
+    Component: TrafficDurationScatterChart,
+  },
+  "traffic:09": {
+    kindLabel: "Scatter Brush",
+    Component: TrafficActualPredScatterChart,
   },
 };
 
