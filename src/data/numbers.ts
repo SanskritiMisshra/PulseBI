@@ -221,6 +221,60 @@ export const SALES_STATE_SCATTER = [
   { state: "North Dakota", salesK: 0.9, profitK: 0.2, region: "Central" },
 ] as const;
 
+export type CustomerSegment = "Consumer" | "Corporate" | "Home Office";
+
+/**
+ * Extreme & prominent individual order-line outliers read directly from Chart #17
+ * (`17_sales_vs_profit_by_segment_scatter.png`) and anchored to exact `SALES_DESCRIBE`
+ * bounds (max Sales $22,638.48, max Profit $8,399.98, min Profit −$6,599.98).
+ */
+export const SALES_SEGMENT_OUTLIERS: readonly {
+  sales: number;
+  profit: number;
+  segment: CustomerSegment;
+  label: string;
+}[] = [
+  { sales: 22638.48, profit: -1811.08, segment: "Home Office", label: "Home Office · Largest order line ($22.6k loss)" },
+  { sales: 17499.95, profit: 8399.98, segment: "Corporate", label: "Corporate · Highest single-line profit (+$8.4k)" },
+  { sales: 13999.96, profit: 6719.98, segment: "Consumer", label: "Consumer · #2 highest profit order" },
+  { sales: 11199.97, profit: 3919.99, segment: "Home Office", label: "Home Office · Top profitable line" },
+  { sales: 10499.97, profit: 5039.99, segment: "Consumer", label: "Consumer · High-margin order" },
+  { sales: 9892.74, profit: 4946.37, segment: "Consumer", label: "Consumer · 50% margin order" },
+  { sales: 9449.95, profit: 4630.48, segment: "Consumer", label: "Consumer · High-ticket profit" },
+  { sales: 9099.93, profit: 2365.98, segment: "Corporate", label: "Corporate · Large profitable order" },
+  { sales: 8749.95, profit: 2799.98, segment: "Consumer", label: "Consumer · Large profitable order" },
+  { sales: 8399.98, profit: 1119.99, segment: "Consumer", label: "Consumer · Large order" },
+  { sales: 8187.65, profit: 327.51, segment: "Consumer", label: "Consumer · Thin-margin large order" },
+  { sales: 8159.95, profit: -1359.99, segment: "Consumer", label: "Consumer · Large loss order" },
+  { sales: 7999.98, profit: -3839.99, segment: "Corporate", label: "Corporate · Deepest Corporate loss (−$3.8k)" },
+  { sales: 6999.96, profit: 2239.99, segment: "Consumer", label: "Consumer · High-ticket order" },
+  { sales: 6354.95, profit: 3177.48, segment: "Consumer", label: "Consumer · High-margin order" },
+  { sales: 5443.96, profit: 2504.22, segment: "Home Office", label: "Home Office · Strong profit line" },
+  { sales: 5399.91, profit: 2591.96, segment: "Consumer", label: "Consumer · Strong profit line" },
+  { sales: 5199.96, profit: 1351.99, segment: "Corporate", label: "Corporate · Mid-large order" },
+  { sales: 5083.96, profit: 1906.49, segment: "Corporate", label: "Corporate · Mid-large order" },
+  { sales: 4912.59, profit: 2305.0, segment: "Corporate", label: "Corporate · High margin" },
+  { sales: 4899.93, profit: 196.0, segment: "Corporate", label: "Corporate · Low margin" },
+  { sales: 4799.98, profit: 360.0, segment: "Corporate", label: "Corporate · Low margin" },
+  { sales: 4663.74, profit: -1049.34, segment: "Consumer", label: "Consumer · Unprofitable order" },
+  { sales: 4643.8, profit: 2229.02, segment: "Corporate", label: "Corporate · Strong profit" },
+  { sales: 4548.81, profit: 1637.57, segment: "Home Office", label: "Home Office · Strong profit" },
+  { sales: 4499.99, profit: -6599.98, segment: "Consumer", label: "Consumer · Worst single-line loss (−$6.6k)" },
+  { sales: 4416.17, profit: -618.26, segment: "Consumer", label: "Consumer · Loss order" },
+  { sales: 4404.9, profit: 1057.18, segment: "Corporate", label: "Corporate · Profitable line" },
+  { sales: 4355.17, profit: 1480.76, segment: "Consumer", label: "Consumer · Profitable line" },
+  { sales: 4297.64, profit: -1862.31, segment: "Consumer", label: "Consumer · Deep loss order" },
+  { sales: 3991.98, profit: 1995.99, segment: "Home Office", label: "Home Office · 50% margin" },
+  { sales: 3930.07, profit: -786.01, segment: "Consumer", label: "Consumer · Loss order" },
+  { sales: 3812.97, profit: 1906.49, segment: "Home Office", label: "Home Office · 50% margin" },
+  { sales: 3083.43, profit: -1665.05, segment: "Consumer", label: "Consumer · Deep loss" },
+  { sales: 2549.99, profit: -3399.98, segment: "Home Office", label: "Home Office · Deepest HO loss (−$3.4k)" },
+  { sales: 2177.58, profit: -3701.89, segment: "Consumer", label: "Consumer · Severe loss (−$3.7k)" },
+  { sales: 1889.99, profit: -2929.48, segment: "Corporate", label: "Corporate · Severe loss (−$2.9k)" },
+  { sales: 1799.99, profit: -2639.99, segment: "Consumer", label: "Consumer · Severe loss (−$2.6k)" },
+  { sales: 1525.19, profit: -2287.78, segment: "Consumer", label: "Consumer · Severe loss (−$2.3k)" },
+];
+
 /* =========================================================================
    21.2 TRAFFIC — Website Traffic & Conversion Prediction (2,000 × 7)
    ========================================================================= */

@@ -58,12 +58,12 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.keyboard.press("1");
   await expect(page).toHaveURL(/#\/sales\/gallery/);
   await expect(page.getByText("20 of 20 charts")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Live \(5\)/ })).toBeVisible();
-  await page.getByRole("button", { name: /Live \(5\)/ }).click();
-  await expect(page.getByText("5 of 20 charts")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Live \(6\)/ })).toBeVisible();
+  await page.getByRole("button", { name: /Live \(6\)/ }).click();
+  await expect(page.getByText("6 of 20 charts")).toBeVisible();
   await page.waitForTimeout(450);
   await page.screenshot({ path: "docs/screenshots/09-gallery-live-pies-dark-1280.png", fullPage: true });
-  await page.getByRole("button", { name: /Live \(5\)/ }).click();
+  await page.getByRole("button", { name: /Live \(6\)/ }).click();
 
   // Inline sub-view PillTabs (Gallery | Story) -> verify Story Mode renders live interactive pie #01 and sunburst #02
   const subViewNav = page.getByRole("navigation", { name: "Sales sub-view switcher" });
@@ -94,6 +94,13 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.getByRole("button", { name: /Brush loss-makers \(10\)/ }).click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: "docs/screenshots/14-lightbox-scatter10-brush-dark-1280.png" });
+
+  // Lightbox deep link (#17 Bjork ScatterBrush: Sales vs Profit by Segment -> brush high-ticket)
+  await page.goto("./#/sales/gallery/17");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.getByRole("button", { name: /Brush high-ticket/ }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/screenshots/16-lightbox-scatter17-segment-dark-1280.png" });
 
   // Traffic Lightbox deep link (#09 Bjork ScatterBrush: Actual vs Predicted -> brush low-actual)
   await page.goto("./#/traffic/gallery/09");

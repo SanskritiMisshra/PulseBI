@@ -59,6 +59,10 @@ export interface ScatterPoint {
   x: number;
   y: number;
   label?: string;
+  /** Optional per-point fill color (e.g. segment hue). Falls back to theme accent. */
+  color?: string;
+  /** Optional per-point radius in px (e.g. bubble size). Falls back to pointRadius. */
+  radius?: number;
 }
 
 export interface Brush {
@@ -501,7 +505,7 @@ export function ScatterBrush({
 
     // Points: unselected first, selected on top
     const e = s.enter;
-    const rad = c.pointRadius;
+    const baseRad = c.pointRadius;
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 0; i < n; i++) {
         const pt = P[i];
@@ -510,12 +514,19 @@ export function ScatterBrush({
         if (pass === 0 ? a > 0.5 : a <= 0.5) continue;
         const k = e >= 1 ? 1 : clamp((e - (s.order[i] ?? 0) * 0.55) / 0.45, 0, 1);
         if (k <= 0) continue;
-        if (!B) ctx.fillStyle = withAlpha(p.accent, 0.62);
-        else ctx.fillStyle = a > 0.5 ? withAlpha(p.accent, 0.35 + 0.6 * a) : withAlpha(p.text, 0.12 + 0.18 * a);
+        const ptColor = pt.color ?? p.accent;
+        const ptRad = pt.radius ?? baseRad;
+        if (!B) ctx.fillStyle = withAlpha(ptColor, pt.color ? 0.78 : 0.62);
+        else ctx.fillStyle = a > 0.5 ? withAlpha(ptColor, 0.4 + 0.55 * a) : withAlpha(p.text, 0.1 + 0.16 * a);
         ctx.globalAlpha = k;
         ctx.beginPath();
-        ctx.arc(xOf(pt.x), yOf(pt.y), rad * (0.6 + 0.4 * k), 0, Math.PI * 2);
+        ctx.arc(xOf(pt.x), yOf(pt.y), ptRad * (0.6 + 0.4 * k), 0, Math.PI * 2);
         ctx.fill();
+        if (pt.radius && pt.radius >= 5 && (!B || a > 0.5)) {
+          ctx.strokeStyle = withAlpha(p.stage, 0.75);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
       }
     }
     ctx.globalAlpha = 1;
@@ -593,8 +604,9 @@ export function ScatterBrush({
       const pt = P[s.hover]!;
       const hx = xOf(pt.x);
       const hy = yOf(pt.y);
+      const hRad = pt.radius ?? baseRad;
       ctx.beginPath();
-      ctx.arc(hx, hy, rad + 3, 0, Math.PI * 2);
+      ctx.arc(hx, hy, hRad + 3, 0, Math.PI * 2);
       ctx.lineWidth = 1.75;
       ctx.strokeStyle = p.text;
       ctx.stroke();
