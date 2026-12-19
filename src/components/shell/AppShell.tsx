@@ -494,7 +494,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </AnimatePresence>
 
         {/* Top Header Bar: Brand | Horizontal Project Switcher (3 Projects + Compare) | Utilities + Profile Avatar */}
-        <header className="no-print sticky top-0 z-30 border-b border-[var(--cb-line)] bg-[var(--cb-bg)]/80 backdrop-blur-xl">
+        <header className="no-print sticky top-0 z-30 border-b border-[var(--cb-line)] bg-[var(--cb-glass-3)] backdrop-blur-xl">
           <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:pl-[92px] lg:pr-7">
             {/* Brand mark */}
             <Link
@@ -642,7 +642,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
 
         {/* Footer */}
-        <footer className="no-print border-t border-[var(--cb-line)] bg-[var(--cb-glass)]/60">
+        <footer className="no-print border-t border-[var(--cb-line)] bg-[var(--cb-glass)]">
           <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-5 pb-24 text-xs sm:px-6 lg:pb-5 lg:pl-[92px] lg:pr-7">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="font-display font-bold">{profile.ownerName}</span>

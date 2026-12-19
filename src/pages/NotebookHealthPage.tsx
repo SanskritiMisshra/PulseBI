@@ -132,7 +132,7 @@ export function NotebookHealthPage() {
                   </div>
                 </button>
                 {open && (
-                  <div className="grid gap-3 border-t border-[var(--cb-line)] bg-[var(--cb-surface)]/70 p-4 lg:grid-cols-2">
+                  <div className="grid gap-3 border-t border-[var(--cb-line)] bg-[var(--cb-surface)] p-4 lg:grid-cols-2">
                     <div>
                       <p className="cb-faint mb-1.5 font-mono text-[11px] font-bold uppercase">
                         Notebook Code (md §4)

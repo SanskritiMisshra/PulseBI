@@ -246,7 +246,7 @@ export function ReviewPage({ project }: { project: ProjectSlug }) {
                   type="button"
                   aria-expanded={open}
                   onClick={() => toggleExpand(item.id)}
-                  className="flex w-full items-start justify-between gap-3 p-4 text-left hover:bg-[var(--cb-well)]/60"
+                  className="flex w-full items-start justify-between gap-3 p-4 text-left hover:bg-[var(--cb-well)]"
                 >
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <span className="grid h-7 w-7 flex-none place-items-center rounded-xl bg-[var(--cb-well)] font-mono text-xs font-bold">
@@ -264,8 +264,8 @@ export function ReviewPage({ project }: { project: ProjectSlug }) {
                 </button>
 
                 {open && (
-                  <div className="grid gap-3 border-t border-[var(--cb-line)] bg-[var(--cb-well)]/50 p-4 sm:grid-cols-2">
-                    <div className="rounded-xl bg-[var(--cb-surface)]/80 p-3.5">
+                  <div className="grid gap-3 border-t border-[var(--cb-line)] bg-[var(--cb-well)] p-4 sm:grid-cols-2">
+                    <div className="rounded-xl bg-[var(--cb-surface)] p-3.5">
                       <p className="cb-faint text-[11px] font-bold uppercase tracking-wider">
                         Impact / Consequence
                       </p>

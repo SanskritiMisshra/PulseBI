@@ -31,6 +31,15 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.waitForTimeout(600);
   await page.screenshot({ path: "docs/screenshots/01-sales-dashboard-light-pastel-1280.png", fullPage: true });
 
+  // 1b. Verify Lightbox in Light mode (#06 — solid light theme surface, readable header & drawer)
+  await page.goto("./#/sales/gallery/06");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: "docs/screenshots/29-lightbox-sales06-light-1280.png" });
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeHidden();
+  await page.goto("./#/sales/dashboard");
+
   // 2. Switch horizontally to Traffic (stays on Dashboard!) and toggle to Dark theme
   await horizNav.getByRole("button", { name: /Traffic/ }).click();
   await expect(page).toHaveURL(/#\/traffic\/dashboard/);
@@ -71,7 +80,7 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await expect(subViewNav).toBeVisible();
   await subViewNav.getByRole("button", { name: "Story" }).click();
   await expect(page).toHaveURL(/#\/sales\/story/);
-  await expect(page.getByText("Live · Interactive Pie")).toBeVisible();
+  await expect(page.getByText("Live · Interactive Pie").first()).toBeVisible();
   await page.waitForTimeout(450);
   await page.screenshot({ path: "docs/screenshots/10-story-interactive-pie01-dark-1280.png", fullPage: true });
 

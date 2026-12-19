@@ -204,11 +204,11 @@ export function ChartViewer({
   return (
     <Dialog.Root open={Boolean(chart)} onOpenChange={(v) => !v && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md" />
+        <Dialog.Overlay className="fixed inset-0 z-[90] bg-black/40 backdrop-blur-md" />
         <Dialog.Content
           data-chart-lightbox="true"
           aria-label={chart ? `${chart.title} chart viewer` : "Chart viewer"}
-          className="fixed inset-0 z-[95] flex flex-col bg-[var(--cb-bg)]/95 text-[var(--cb-text)] focus:outline-none"
+          className="fixed inset-0 z-[95] flex flex-col bg-[var(--cb-bg)] text-[var(--cb-text)] focus:outline-none"
         >
           {chart && (
             <>
@@ -218,7 +218,7 @@ export function ChartViewer({
               <Dialog.Description className="sr-only">{chart.caption}</Dialog.Description>
 
               {/* Top Lightbox Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cb-line)] bg-[var(--cb-surface)]/90 px-3 py-2.5 backdrop-blur-md sm:px-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cb-line)] bg-[var(--cb-surface)] px-3 py-2.5 sm:px-5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span
                     className="grid h-8 min-w-8 place-items-center rounded-xl px-2 font-mono text-xs font-bold text-[#0b0f17]"
@@ -516,7 +516,7 @@ export function ChartViewer({
 
                 {/* Collapsible Insight Side Panel (bottom sheet on mobile) */}
                 {panelOpen && (
-                  <aside className="cb-scroll max-h-[38vh] w-full flex-none overflow-y-auto border-t border-[var(--cb-line)] bg-[var(--cb-surface)]/95 p-4 lg:max-h-none lg:w-[370px] lg:border-l lg:border-t-0 lg:p-5">
+                  <aside className="cb-scroll max-h-[38vh] w-full flex-none overflow-y-auto border-t border-[var(--cb-line)] bg-[var(--cb-surface)] p-4 lg:max-h-none lg:w-[370px] lg:border-l lg:border-t-0 lg:p-5">
                     <div className="grid gap-4">
                       {/* Tags & type badges */}
                       <div className="flex flex-wrap gap-1.5">
@@ -553,7 +553,7 @@ export function ChartViewer({
                       </div>
 
                       {/* So-what Insight */}
-                      <div className="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] p-3.5">
+                      <div className="rounded-2xl border border-[var(--cb-line-2)] bg-[var(--accent-soft)] p-3.5">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
                           Key Insight
                         </p>
@@ -682,7 +682,7 @@ export function ChartViewer({
               </div>
 
               {/* Bottom Filmstrip */}
-              <div className="cb-noscroll flex items-center gap-2 overflow-x-auto border-t border-[var(--cb-line)] bg-[var(--cb-surface)]/95 px-4 py-2.5">
+              <div className="cb-noscroll flex items-center gap-2 overflow-x-auto border-t border-[var(--cb-line)] bg-[var(--cb-surface)] px-4 py-2.5">
                 {charts.map((c) => {
                   const active = c.id === chart.id;
                   return (

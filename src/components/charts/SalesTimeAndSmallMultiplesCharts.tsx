@@ -941,7 +941,7 @@ export function SalesMonthlyBySegmentChart({ mode }: { mode: "card" | "stage" })
         {shownSegments.map((seg) => (
           <div
             key={seg}
-            className="rounded-xl border border-[var(--cb-line)] bg-[var(--cb-well)]/50 p-3"
+            className="rounded-xl border border-[var(--cb-line)] bg-[var(--cb-well)] p-3"
           >
             <div className="mb-1 flex items-center justify-between">
               <h4 className="font-display text-xs font-bold">Monthly Sales — {seg}</h4>
