@@ -20,6 +20,8 @@ import {
 } from "./InteractiveDistributionCharts";
 import {
   SalesMonthlySeasonalityChart,
+  SalesRegionDrawdownChart,
+  SalesStatePerRegionDrawdownChart,
   SalesTimelineDrawdownChart,
 } from "./InteractiveDrawdownCharts";
 
@@ -49,6 +51,14 @@ const REGISTRY: Record<string, InteractiveChartEntry> = {
   "sales:03": {
     kindLabel: "Interactive Pie",
     Component: SalesSubCategoryPieChart,
+  },
+  "sales:07": {
+    kindLabel: "Drawdown Chart",
+    Component: SalesRegionDrawdownChart,
+  },
+  "sales:08": {
+    kindLabel: "Drawdown Chart",
+    Component: SalesStatePerRegionDrawdownChart,
   },
   "sales:10": {
     kindLabel: "Scatter Brush",

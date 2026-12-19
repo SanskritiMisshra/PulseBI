@@ -58,12 +58,12 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.keyboard.press("1");
   await expect(page).toHaveURL(/#\/sales\/gallery/);
   await expect(page.getByText("20 of 20 charts")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Live \(9\)/ })).toBeVisible();
-  await page.getByRole("button", { name: /Live \(9\)/ }).click();
-  await expect(page.getByText("9 of 20 charts")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Live \(11\)/ })).toBeVisible();
+  await page.getByRole("button", { name: /Live \(11\)/ }).click();
+  await expect(page.getByText("11 of 20 charts")).toBeVisible();
   await page.waitForTimeout(450);
   await page.screenshot({ path: "docs/screenshots/09-gallery-live-pies-dark-1280.png", fullPage: true });
-  await page.getByRole("button", { name: /Live \(9\)/ }).click();
+  await page.getByRole("button", { name: /Live \(11\)/ }).click();
 
   // Inline sub-view PillTabs (Gallery | Story) -> verify Story Mode renders live interactive pie #01 and sunburst #02
   const subViewNav = page.getByRole("navigation", { name: "Sales sub-view switcher" });
@@ -127,6 +127,18 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
   await page.waitForTimeout(950);
   await page.screenshot({ path: "docs/screenshots/19-lightbox-sales19-drawdown-dark-1280.png" });
+
+  // Sales Lightbox deep links (#07 Region & #08 State per Region DrawdownCharts)
+  await page.goto("./#/sales/gallery/07");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(950);
+  await page.screenshot({ path: "docs/screenshots/20-lightbox-sales07-region-drawdown-dark-1280.png" });
+
+  await page.goto("./#/sales/gallery/08");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.getByRole("button", { name: /East \(14\)/ }).click();
+  await page.waitForTimeout(950);
+  await page.screenshot({ path: "docs/screenshots/21-lightbox-sales08-state-drawdown-dark-1280.png" });
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeHidden();
   await page.goto("./#/sales/gallery");

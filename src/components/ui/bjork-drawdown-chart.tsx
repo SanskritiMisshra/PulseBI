@@ -78,6 +78,12 @@ export interface DrawdownChartProps {
   seriesLabel?: string;
   /** Label prefix for worst chips (default: "Worst") */
   chipsLabel?: string;
+  /** Optional categorical labels for each data index (replaces date ticks on X-axis). */
+  xLabels?: string[];
+  /** Optional full display names for tooltip/annotations when xLabels uses short abbreviations. */
+  tooltipLabels?: string[];
+  /** Episode annotation mode: "time" shows recovery duration, "gap" shows trough label. */
+  episodeMode?: "time" | "gap";
   /** How many of the deepest drawdowns get a chip. */
   topN?: number;
   /** Selected episode rank (0 = deepest). Uncontrolled by default. */
@@ -178,6 +184,9 @@ export function DrawdownChart({
   benchmarkLabel = "Benchmark",
   seriesLabel = "Equity",
   chipsLabel = "Worst",
+  xLabels,
+  tooltipLabels,
+  episodeMode = "time",
   topN = 3,
   selected: selectedProp,
   defaultSelected = 0,
@@ -221,6 +230,9 @@ export function DrawdownChart({
     formatTime,
     attract,
     hideChips,
+    xLabels,
+    tooltipLabels,
+    episodeMode,
   });
   useEffect(() => {
     cfg.current = {
@@ -236,6 +248,9 @@ export function DrawdownChart({
       formatTime,
       attract,
       hideChips,
+      xLabels,
+      tooltipLabels,
+      episodeMode,
     };
   });
 
@@ -321,14 +336,29 @@ export function DrawdownChart({
         ax: -100,
       })),
     );
-    const xt = timeTicks(t0, t1, plot.r - plot.l, plot.r - plot.l < 480 ? 52 : 80);
-    writeLabels(
-      xPool.current,
-      s.xCache,
-      xt
-        .filter((tk) => xOf(tk.t) > plot.l + 14 && xOf(tk.t) < plot.r - 14)
-        .map((tk) => ({ text: tk.label, x: xOf(tk.t), y: plot.ub + 13, ax: -50 })),
-    );
+    if (c.xLabels && c.xLabels.length === n) {
+      const maxX = Math.min(X_LABELS, Math.max(2, Math.floor((plot.r - plot.l) / 56)));
+      const stepIdx = Math.max(1, Math.ceil(n / maxX));
+      const catLabels: { text: string; x: number; y: number; ax: number }[] = [];
+      for (let i = 0; i < n; i += stepIdx) {
+        const px = xOf(D[i]!.t);
+        const ax = i === 0 ? 0 : i === n - 1 ? -100 : -50;
+        catLabels.push({ text: c.xLabels[i] ?? "", x: px, y: plot.ub + 13, ax });
+      }
+      if ((n - 1) % stepIdx !== 0 && catLabels.length < X_LABELS) {
+        catLabels.push({ text: c.xLabels[n - 1] ?? "", x: xOf(D[n - 1]!.t), y: plot.ub + 13, ax: -100 });
+      }
+      writeLabels(xPool.current, s.xCache, catLabels);
+    } else {
+      const xt = timeTicks(t0, t1, plot.r - plot.l, plot.r - plot.l < 480 ? 52 : 80);
+      writeLabels(
+        xPool.current,
+        s.xCache,
+        xt
+          .filter((tk) => xOf(tk.t) > plot.l + 14 && xOf(tk.t) < plot.r - 14)
+          .map((tk) => ({ text: tk.label, x: xOf(tk.t), y: plot.ub + 13, ax: -50 })),
+      );
+    }
 
     // Selected episode highlight band
     const ep = c.selected !== null && c.selected !== undefined ? c.top[c.selected] : null;
@@ -455,11 +485,25 @@ export function DrawdownChart({
       }
       ctx.globalAlpha = 1;
       if (note && !c.hideChips) {
-        const months = ep.recovery !== null ? Math.max(1, Math.round((D[ep.recovery]!.t - D[ep.trough]!.t) / (30.44 * DAY))) : null;
-        const days = ep.recovery !== null ? Math.round((D[ep.recovery]!.t - D[ep.trough]!.t) / DAY) : null;
-        const durLabel =
-          days !== null ? (days >= 60 ? `${months} mo to recover` : `${days}d to recover`) : "not recovered";
-        const text = `${formatPercent(ep.depth, 1)} · ${durLabel}`;
+        let text: string;
+        if (c.episodeMode === "gap") {
+          const troughName = c.tooltipLabels?.[ep.trough] ?? c.xLabels?.[ep.trough] ?? c.formatTime(D[ep.trough]!.t);
+          text = `${formatPercent(ep.depth, 1)} · ${troughName}`;
+        } else {
+          const months =
+            ep.recovery !== null
+              ? Math.max(1, Math.round((D[ep.recovery]!.t - D[ep.trough]!.t) / (30.44 * DAY)))
+              : null;
+          const days =
+            ep.recovery !== null ? Math.round((D[ep.recovery]!.t - D[ep.trough]!.t) / DAY) : null;
+          const durLabel =
+            days !== null
+              ? days >= 60
+                ? `${months} mo to recover`
+                : `${days}d to recover`
+              : "not recovered";
+          text = `${formatPercent(ep.depth, 1)} · ${durLabel}`;
+        }
         if (note.textContent !== text) {
           note.textContent = text;
           note.dataset.w = String(note.offsetWidth);
@@ -532,16 +576,17 @@ export function DrawdownChart({
     while (k > 0 && (data[k - 1]?.v ?? 0) < (dd.peak[i] ?? 0)) k--;
     const sinceDays = d < 0 ? Math.round((pt.t - (data[Math.max(0, k - 1)]?.t ?? pt.t)) / DAY) : 0;
     const bm = benchmark?.find((b) => b.t === pt.t);
+    const title = tooltipLabels?.[i] ?? xLabels?.[i] ?? formatTime(pt.t);
     return {
       key: `${i}|${pal.text}`,
-      title: formatTime(pt.t),
+      title,
       rows: [
         { key: "v", label: seriesLabel, value: formatValue(pt.v), color: pal.text },
         ...(bm
           ? [{ key: "b", label: benchmarkLabel, value: formatValue(bm.v), color: pal.textSoft, strong: false }]
           : []),
         { key: "d", label: "From peak", value: d < 0 ? formatPercent(d, 1) : "at peak", color: pal.error },
-        ...(d < 0
+        ...(episodeMode === "time" && d < 0
           ? [{ key: "s", label: "Below peak", value: sinceDays >= 60 ? `${Math.round(sinceDays / 30.44)} mo` : `${sinceDays}d`, strong: false }]
           : []),
       ],

@@ -10,7 +10,12 @@ import {
   YAxis,
 } from "recharts";
 import { AlertTriangle, TrendingUp } from "lucide-react";
-import { SALES_MONTHLY_BY_YEAR } from "@/data/numbers";
+import {
+  SALES_MONTHLY_BY_YEAR,
+  SALES_REGION_AVG,
+  SALES_STATE_AVG_BY_REGION,
+  type UsRegion,
+} from "@/data/numbers";
 import { DrawdownChart, type EquityPoint } from "@/components/ui/bjork-drawdown-chart";
 import { Segmented } from "@/components/ui/corbel-primitives";
 import { cn } from "@/lib/utils";
@@ -309,6 +314,281 @@ export function SalesMonthlySeasonalityChart({ mode }: { mode: "card" | "stage" 
 
       <p className="border-t border-[var(--cb-line)] pt-2.5 text-[11.5px] text-[var(--cb-faint)]">
         Peaks reliably in <b>Mar, Sep, Nov, Dec</b> and troughs in <b>Jan, Feb, Oct</b>; annual totals climb from ≈ $484k (2014) to ≈ $733k (2017, peaking at ≈ $118.4k in Nov 2017). All 48 monthly totals (<code className="font-mono">≈</code>) digitized from Chart #19.
+      </p>
+    </div>
+  );
+}
+
+/* =========================================================================
+   SALES CHART #07 — Average Sales & Profit by Region (Bjork DrawdownChart)
+   Shows each region's average line ticket & profit plus shortfall vs top region
+   ========================================================================= */
+const fmtDollar = (v: number) =>
+  v < 0 ? `−$${Math.abs(v).toFixed(0)}` : `$${Math.round(v)}`;
+
+export function SalesRegionDrawdownChart({ mode }: { mode: "card" | "stage" }) {
+  const [metric, setMetric] = useState<"profit" | "sales">("profit");
+  const [showOverlay, setShowOverlay] = useState(false);
+
+  const ordered = useMemo(() => {
+    const arr = [...SALES_REGION_AVG];
+    arr.sort((a, b) =>
+      metric === "profit" ? b.avgProfit - a.avgProfit : b.avgSales - a.avgSales,
+    );
+    return arr;
+  }, [metric]);
+
+  const series = useMemo<EquityPoint[]>(
+    () => ordered.map((r, i) => ({ t: i * 86_400_000, v: metric === "profit" ? r.avgProfit : r.avgSales })),
+    [metric, ordered],
+  );
+
+  const companion = useMemo<EquityPoint[]>(
+    () => ordered.map((r, i) => ({ t: i * 86_400_000, v: metric === "profit" ? r.avgSales : r.avgProfit })),
+    [metric, ordered],
+  );
+
+  const labels = useMemo(() => ordered.map((r) => r.region), [ordered]);
+
+  if (mode === "card") {
+    return (
+      <div
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2 pb-1 pt-2"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <DrawdownChart
+          data={series}
+          xLabels={labels}
+          episodeMode="gap"
+          selected={0}
+          hideChips
+          seriesLabel="Avg Profit"
+          formatValue={fmtDollar}
+          height={186}
+          tone="amber"
+          ariaLabel="Average sales and profit by region drawdown view"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-3 rounded-[22px] border border-[var(--cb-line)] bg-[var(--cb-surface)] p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cb-line)] pb-3">
+        <Segmented<"profit" | "sales">
+          small
+          label="Primary regional metric"
+          value={metric}
+          onChange={setMetric}
+          items={[
+            { id: "profit", label: "Avg Profit (≈ $)" },
+            { id: "sales", label: "Avg Sales (≈ $)" },
+          ]}
+        />
+
+        <button
+          type="button"
+          aria-pressed={showOverlay}
+          onClick={() => setShowOverlay((v) => !v)}
+          className={cn(
+            "cb-btn cb-btn-sm h-7 px-2.5 text-[11px]",
+            showOverlay && "border-[var(--accent)] text-[var(--accent)]",
+          )}
+        >
+          <TrendingUp size={12} />
+          Overlay {metric === "profit" ? "Avg Sales" : "Avg Profit"}
+        </button>
+      </div>
+
+      <DrawdownChart
+        data={series}
+        benchmark={showOverlay ? companion : undefined}
+        benchmarkLabel={metric === "profit" ? "Avg Sales (≈)" : "Avg Profit (≈)"}
+        seriesLabel={metric === "profit" ? "Avg Profit (≈)" : "Avg Sales (≈)"}
+        chipsLabel="Gap vs leader"
+        xLabels={labels}
+        episodeMode="gap"
+        topN={2}
+        defaultSelected={0}
+        formatValue={fmtDollar}
+        height={350}
+        tone="amber"
+        ariaLabel="Interactive drawdown chart comparing average sales and profit across West, East, South, and Central regions"
+      />
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {SALES_REGION_AVG.map((r) => (
+          <div
+            key={r.region}
+            className="rounded-xl border border-[var(--cb-line)] bg-[var(--cb-well)] px-3 py-2 text-xs"
+          >
+            <p className="font-display font-bold">{r.region}</p>
+            <p className="cb-muted mt-0.5 font-mono text-[11px]">
+              Sales ≈ ${r.avgSales.toFixed(0)} · Profit{" "}
+              <b className={r.region === "Central" ? "text-[var(--cb-down)]" : "text-[var(--cb-up)]"}>
+                ≈ ${r.avgProfit.toFixed(1)}
+              </b>
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <p className="border-t border-[var(--cb-line)] pt-2.5 text-[11.5px] text-[var(--cb-faint)]">
+        Regions ranked from leader to laggard. In <b>Avg Profit</b> mode, Central drops <b>≈ −49.4 %</b> below West (≈ $17.1 vs ≈ $33.8 per line); toggle <b>Avg Sales</b> to see South lead ticket size (≈ $242). Values (<code className="font-mono">≈</code>) read from Chart #07.
+      </p>
+    </div>
+  );
+}
+
+/* =========================================================================
+   SALES CHART #08 — Average Sales & Profit by State, per Region
+   Powered by Bjork DrawdownChart with Region tabs + Avg Sales / Avg Profit toggle
+   ========================================================================= */
+const REGIONS_LIST: ("All" | UsRegion)[] = ["All", "South", "West", "Central", "East"];
+
+export function SalesStatePerRegionDrawdownChart({ mode }: { mode: "card" | "stage" }) {
+  const [region, setRegion] = useState<"All" | UsRegion>("All");
+  const [metric, setMetric] = useState<"profit" | "sales">("profit");
+  const [showOverlay, setShowOverlay] = useState(false);
+
+  const states = useMemo(() => {
+    const list =
+      region === "All"
+        ? [...SALES_STATE_AVG_BY_REGION]
+        : SALES_STATE_AVG_BY_REGION.filter((s) => s.region === region);
+    // Keep alphabetical order within each region (matching Chart #08) so peaks & negative-profit dips pop cleanly
+    return list;
+  }, [region]);
+
+  const series = useMemo<EquityPoint[]>(
+    () =>
+      states.map((s, i) => ({
+        t: i * 86_400_000,
+        v: metric === "profit" ? s.avgProfit : s.avgSales,
+      })),
+    [metric, states],
+  );
+
+  const companion = useMemo<EquityPoint[]>(
+    () =>
+      states.map((s, i) => ({
+        t: i * 86_400_000,
+        v: metric === "profit" ? s.avgSales : s.avgProfit,
+      })),
+    [metric, states],
+  );
+
+  const xLabels = useMemo(() => states.map((s) => s.abbr), [states]);
+  const fullLabels = useMemo(() => states.map((s) => `${s.state} (${s.region})`), [states]);
+
+  const lossStatesCount = useMemo(
+    () => states.filter((s) => s.avgProfit < 0).length,
+    [states],
+  );
+
+  if (mode === "card") {
+    const cardSeries = SALES_STATE_AVG_BY_REGION.map((s, i) => ({
+      t: i * 86_400_000,
+      v: s.avgProfit,
+    }));
+    const cardLabels = SALES_STATE_AVG_BY_REGION.map((s) => s.abbr);
+    return (
+      <div
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] border border-[var(--cb-line)] bg-[var(--cb-surface)] px-2 pb-1 pt-2"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <DrawdownChart
+          data={cardSeries}
+          xLabels={cardLabels}
+          episodeMode="gap"
+          selected={0}
+          hideChips
+          seriesLabel="Avg Profit"
+          formatValue={fmtDollar}
+          height={186}
+          tone="amber"
+          ariaLabel="Average sales and profit by state per region drawdown chart"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-3 rounded-[22px] border border-[var(--cb-line)] bg-[var(--cb-surface)] p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cb-line)] pb-3">
+        {/* Region filter pills */}
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter states by region">
+          {REGIONS_LIST.map((r) => {
+            const on = region === r;
+            const count =
+              r === "All"
+                ? SALES_STATE_AVG_BY_REGION.length
+                : SALES_STATE_AVG_BY_REGION.filter((s) => s.region === r).length;
+            return (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setRegion(r)}
+                className={cn(
+                  "rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                  on
+                    ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]"
+                    : "cb-well cb-muted hover:text-[var(--cb-text)]",
+                )}
+              >
+                {r} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Segmented<"profit" | "sales">
+            small
+            label="State metric"
+            value={metric}
+            onChange={setMetric}
+            items={[
+              { id: "profit", label: "Avg Profit (≈ $)" },
+              { id: "sales", label: "Avg Sales (≈ $)" },
+            ]}
+          />
+          <button
+            type="button"
+            aria-pressed={showOverlay}
+            onClick={() => setShowOverlay((v) => !v)}
+            className={cn(
+              "cb-btn cb-btn-sm h-7 px-2.5 text-[11px]",
+              showOverlay && "border-[var(--accent)] text-[var(--accent)]",
+            )}
+          >
+            <TrendingUp size={12} />
+            Overlay {metric === "profit" ? "Sales" : "Profit"}
+          </button>
+        </div>
+      </div>
+
+      <DrawdownChart
+        key={`${region}-${metric}`}
+        data={series}
+        benchmark={showOverlay ? companion : undefined}
+        benchmarkLabel={metric === "profit" ? "Avg Sales (≈)" : "Avg Profit (≈)"}
+        seriesLabel={metric === "profit" ? "Avg Profit (≈)" : "Avg Sales (≈)"}
+        chipsLabel="Steepest dips"
+        xLabels={xLabels}
+        tooltipLabels={fullLabels}
+        episodeMode="gap"
+        topN={3}
+        defaultSelected={0}
+        formatValue={fmtDollar}
+        height={370}
+        tone="amber"
+        ariaLabel={`Interactive drawdown chart of average ${metric} by state in ${region} region`}
+      />
+
+      <p className="border-t border-[var(--cb-line)] pt-2.5 text-[11.5px] text-[var(--cb-faint)]">
+        <b>{lossStatesCount}</b> of {states.length} states in this view average a net loss (e.g. Ohio, Colorado, North Carolina, Tennessee, Pennsylvania, Illinois, Texas). Switch to <b>Avg Sales</b> inside <b>West</b> or <b>East</b> to inspect small-sample outliers Wyoming (≈ $1,603) and Vermont (≈ $812). Values (<code className="font-mono">≈</code>) read from Chart #08.
       </p>
     </div>
   );

@@ -168,6 +168,91 @@ export const SALES_MONTHLY_BY_YEAR: Record<2014 | 2015 | 2016 | 2017, readonly n
   2017: [43971, 20301, 58872, 36522, 44261, 52982, 45264, 63121, 87867, 77777, 118448, 83829],
 } as const;
 
+export type UsRegion = "Central" | "East" | "South" | "West";
+
+/**
+ * Average Sales & Average Profit per order line by Region read from Chart #07
+ * (`07_avg_sales_profit_by_region.png`). Values MUST render with `≈`.
+ */
+export const SALES_REGION_AVG: readonly {
+  region: UsRegion;
+  avgSales: number;
+  avgProfit: number;
+  approx: true;
+}[] = [
+  { region: "West", avgSales: 226.5, avgProfit: 33.8, approx: true },
+  { region: "East", avgSales: 238.3, avgProfit: 32.1, approx: true },
+  { region: "South", avgSales: 241.8, avgProfit: 28.9, approx: true },
+  { region: "Central", avgSales: 215.8, avgProfit: 17.1, approx: true },
+];
+
+/**
+ * Average Sales & Average Profit per order line by State, per Region read from Chart #08
+ * (`08_avg_sales_profit_by_state_per_region.png`). Values MUST render with `≈`.
+ */
+export const SALES_STATE_AVG_BY_REGION: readonly {
+  state: string;
+  abbr: string;
+  region: UsRegion;
+  avgSales: number;
+  avgProfit: number;
+  approx: true;
+}[] = [
+  // South (11)
+  { state: "Alabama", abbr: "AL", region: "South", avgSales: 320, avgProfit: 95, approx: true },
+  { state: "Arkansas", abbr: "AR", region: "South", avgSales: 195, avgProfit: 67, approx: true },
+  { state: "Florida", abbr: "FL", region: "South", avgSales: 234, avgProfit: -9, approx: true },
+  { state: "Georgia", abbr: "GA", region: "South", avgSales: 267, avgProfit: 88, approx: true },
+  { state: "Kentucky", abbr: "KY", region: "South", avgSales: 263, avgProfit: 81, approx: true },
+  { state: "Louisiana", abbr: "LA", region: "South", avgSales: 219, avgProfit: 52, approx: true },
+  { state: "Mississippi", abbr: "MS", region: "South", avgSales: 203, avgProfit: 60, approx: true },
+  { state: "North Carolina", abbr: "NC", region: "South", avgSales: 223, avgProfit: -30, approx: true },
+  { state: "South Carolina", abbr: "SC", region: "South", avgSales: 202, avgProfit: 42, approx: true },
+  { state: "Tennessee", abbr: "TN", region: "South", avgSales: 168, avgProfit: -29, approx: true },
+  { state: "Virginia", abbr: "VA", region: "South", avgSales: 315, avgProfit: 83, approx: true },
+  // West (11)
+  { state: "Arizona", abbr: "AZ", region: "West", avgSales: 158, avgProfit: -15, approx: true },
+  { state: "California", abbr: "CA", region: "West", avgSales: 229, avgProfit: 38, approx: true },
+  { state: "Colorado", abbr: "CO", region: "West", avgSales: 176, avgProfit: -36, approx: true },
+  { state: "Idaho", abbr: "ID", region: "West", avgSales: 209, avgProfit: 39, approx: true },
+  { state: "Montana", abbr: "MT", region: "West", avgSales: 373, avgProfit: 122, approx: true },
+  { state: "Nevada", abbr: "NV", region: "West", avgSales: 429, avgProfit: 85, approx: true },
+  { state: "New Mexico", abbr: "NM", region: "West", avgSales: 129, avgProfit: 31, approx: true },
+  { state: "Oregon", abbr: "OR", region: "West", avgSales: 141, avgProfit: -10, approx: true },
+  { state: "Utah", abbr: "UT", region: "West", avgSales: 212, avgProfit: 48, approx: true },
+  { state: "Washington", abbr: "WA", region: "West", avgSales: 274, avgProfit: 66, approx: true },
+  { state: "Wyoming", abbr: "WY", region: "West", avgSales: 1603, avgProfit: 100, approx: true },
+  // Central (13)
+  { state: "Illinois", abbr: "IL", region: "Central", avgSales: 163, avgProfit: -26, approx: true },
+  { state: "Indiana", abbr: "IN", region: "Central", avgSales: 359, avgProfit: 123, approx: true },
+  { state: "Iowa", abbr: "IA", region: "Central", avgSales: 153, avgProfit: 39, approx: true },
+  { state: "Kansas", abbr: "KS", region: "Central", avgSales: 121, avgProfit: 35, approx: true },
+  { state: "Michigan", abbr: "MI", region: "Central", avgSales: 299, avgProfit: 96, approx: true },
+  { state: "Minnesota", abbr: "MN", region: "Central", avgSales: 336, avgProfit: 122, approx: true },
+  { state: "Missouri", abbr: "MO", region: "Central", avgSales: 336, avgProfit: 97, approx: true },
+  { state: "Nebraska", abbr: "NE", region: "Central", avgSales: 196, avgProfit: 54, approx: true },
+  { state: "North Dakota", abbr: "ND", region: "Central", avgSales: 131, avgProfit: 33, approx: true },
+  { state: "Oklahoma", abbr: "OK", region: "Central", avgSales: 298, avgProfit: 74, approx: true },
+  { state: "South Dakota", abbr: "SD", region: "Central", avgSales: 110, avgProfit: 33, approx: true },
+  { state: "Texas", abbr: "TX", region: "Central", avgSales: 173, avgProfit: -26, approx: true },
+  { state: "Wisconsin", abbr: "WI", region: "Central", avgSales: 292, avgProfit: 76, approx: true },
+  // East (14)
+  { state: "Connecticut", abbr: "CT", region: "East", avgSales: 163, avgProfit: 43, approx: true },
+  { state: "Delaware", abbr: "DE", region: "East", avgSales: 286, avgProfit: 104, approx: true },
+  { state: "District of Columbia", abbr: "DC", region: "East", avgSales: 287, avgProfit: 106, approx: true },
+  { state: "Maine", abbr: "ME", region: "East", avgSales: 159, avgProfit: 57, approx: true },
+  { state: "Maryland", abbr: "MD", region: "East", avgSales: 226, avgProfit: 67, approx: true },
+  { state: "Massachusetts", abbr: "MA", region: "East", avgSales: 212, avgProfit: 50, approx: true },
+  { state: "New Hampshire", abbr: "NH", region: "East", avgSales: 270, avgProfit: 63, approx: true },
+  { state: "New Jersey", abbr: "NJ", region: "East", avgSales: 275, avgProfit: 75, approx: true },
+  { state: "New York", abbr: "NY", region: "East", avgSales: 275, avgProfit: 66, approx: true },
+  { state: "Ohio", abbr: "OH", region: "East", avgSales: 167, avgProfit: -36, approx: true },
+  { state: "Pennsylvania", abbr: "PA", region: "East", avgSales: 199, avgProfit: -27, approx: true },
+  { state: "Rhode Island", abbr: "RI", region: "East", avgSales: 404, avgProfit: 130, approx: true },
+  { state: "Vermont", abbr: "VT", region: "East", avgSales: 812, avgProfit: 204, approx: true },
+  { state: "West Virginia", abbr: "WV", region: "East", avgSales: 302, avgProfit: 47, approx: true },
+];
+
 export const SALES_TOP_CITIES = [
   { city: "New York City", state: "New York", salesLabel: "≈ $256k", approx: true },
   { city: "Los Angeles", state: "California", salesLabel: "≈ $175k", approx: true },
