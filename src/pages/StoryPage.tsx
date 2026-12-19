@@ -15,6 +15,9 @@ import {
 import type { ProjectSlug } from "@/types";
 import { getProject, getProjectCharts } from "@/data/projects";
 import { AnnotationLayer } from "@/components/viewer/AnnotationLayer";
+import { getInteractiveChart } from "@/components/charts/interactiveRegistry";
+import { InteractiveChartRenderer } from "@/components/charts/InteractiveChartRegistry";
+import { Segmented } from "@/components/ui/corbel-primitives";
 import { CALM } from "@/lib/motion";
 import { useProgressStore } from "@/store/progress";
 import { useUiStore } from "@/store/ui";
@@ -34,14 +37,21 @@ export function StoryPage({ project }: { project: ProjectSlug }) {
   const totalSteps = charts.length + 1;
   const [step, setStep] = useState(0);
   const [autoplay, setAutoplay] = useState(false);
+  const [viewMode, setViewMode] = useState<"interactive" | "png">("interactive");
 
   const isRecap = step >= charts.length;
   const chart = !isRecap ? charts[step] : null;
+  const interactiveEntry = chart ? getInteractiveChart(project, chart.id) : null;
 
   useEffect(() => {
     setStep(0);
     setAutoplay(false);
+    setViewMode("interactive");
   }, [project]);
+
+  useEffect(() => {
+    setViewMode("interactive");
+  }, [step]);
 
   useEffect(() => {
     if (chart) markChartViewed(project, chart.id);
@@ -136,15 +146,42 @@ export function StoryPage({ project }: { project: ProjectSlug }) {
             transition={{ duration: 0.3, ease: CALM }}
             className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)]"
           >
-            <div className="cb-pane flex items-center justify-center p-4 sm:p-6">
-              <div className={cn("paper-frame relative w-full", darkAdapt && "dark-adapt")}>
-                <img
-                  src={assetUrl(chart.file)}
-                  alt={chart.alt}
-                  className="mx-auto max-h-[60vh] w-full object-contain"
+            <div className="cb-pane flex flex-col justify-center gap-3 p-4 sm:p-5">
+              {interactiveEntry && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cb-up-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--cb-up)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+                    Live · {interactiveEntry.kindLabel}
+                  </span>
+                  <Segmented<"interactive" | "png">
+                    small
+                    label="Visual display mode"
+                    value={viewMode}
+                    onChange={setViewMode}
+                    items={[
+                      { id: "interactive", label: "Interactive" },
+                      { id: "png", label: "Original PNG" },
+                    ]}
+                  />
+                </div>
+              )}
+
+              {interactiveEntry && viewMode === "interactive" ? (
+                <InteractiveChartRenderer
+                  project={project}
+                  chartId={chart.id}
+                  mode="stage"
                 />
-                <AnnotationLayer annotations={chart.annotations ?? []} visible />
-              </div>
+              ) : (
+                <div className={cn("paper-frame relative w-full", darkAdapt && "dark-adapt")}>
+                  <img
+                    src={assetUrl(chart.file)}
+                    alt={chart.alt}
+                    className="mx-auto max-h-[60vh] w-full object-contain"
+                  />
+                  <AnnotationLayer annotations={chart.annotations ?? []} visible />
+                </div>
+              )}
             </div>
 
             <div className="cb-pane flex flex-col justify-between gap-5 p-5 sm:p-6">

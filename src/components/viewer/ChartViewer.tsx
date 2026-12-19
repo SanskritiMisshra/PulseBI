@@ -29,6 +29,9 @@ import {
 import type { Chart, ProjectSlug } from "@/types";
 import { PROJECTS } from "@/data/projects";
 import { AnnotationLayer } from "./AnnotationLayer";
+import { getInteractiveChart } from "@/components/charts/interactiveRegistry";
+import { InteractiveChartRenderer } from "@/components/charts/InteractiveChartRegistry";
+import { Segmented } from "@/components/ui/corbel-primitives";
 import { useFavouritesStore } from "@/store/favourites";
 import { useProgressStore } from "@/store/progress";
 import { useUiStore } from "@/store/ui";
@@ -69,6 +72,7 @@ export function ChartViewer({
   const [explainOpen, setExplainOpen] = useState(true);
   const [codeOpen, setCodeOpen] = useState(false);
   const [zoomScale, setZoomScale] = useState(1);
+  const [viewMode, setViewMode] = useState<"interactive" | "png">("interactive");
 
   const darkAdapt = useUiStore((s) => s.darkAdaptCharts);
   const pushToast = useUiStore((s) => s.pushToast);
@@ -80,6 +84,8 @@ export function ChartViewer({
 
   const currentIdx = charts.findIndex((c) => c.id === activeChartId);
   const chart = currentIdx >= 0 ? charts[currentIdx] : null;
+  const interactiveEntry = chart ? getInteractiveChart(project, chart.id) : null;
+  const showingInteractive = Boolean(interactiveEntry) && viewMode === "interactive";
   const projectConfig = PROJECTS[project];
 
   const goPrev = useCallback(() => {
@@ -99,6 +105,7 @@ export function ChartViewer({
     if (!chart) return;
     markChartViewed(project, chart.id);
     setZoomScale(1);
+    setViewMode("interactive");
     transformRef.current?.resetTransform(0);
 
     // Preload neighbour images
@@ -232,44 +239,61 @@ export function ChartViewer({
 
                 {/* Action controls */}
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    aria-label="Zoom out"
-                    onClick={() => transformRef.current?.zoomOut(0.4)}
-                    className="cb-btn cb-btn-sm px-2.5"
-                    title="Zoom out (-)"
-                  >
-                    <ZoomOut size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Reset zoom"
-                    onClick={() => transformRef.current?.resetTransform()}
-                    className="cb-btn cb-btn-sm px-2.5 font-mono text-xs"
-                    title="Fit / reset (0)"
-                  >
-                    {Math.round(zoomScale * 100)}%
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Zoom in"
-                    onClick={() => transformRef.current?.zoomIn(0.4)}
-                    className="cb-btn cb-btn-sm px-2.5"
-                    title="Zoom in (+)"
-                  >
-                    <ZoomIn size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Fit to view"
-                    onClick={() => transformRef.current?.resetTransform()}
-                    className="cb-btn cb-btn-sm hidden px-2.5 sm:inline-flex"
-                    title="Fit"
-                  >
-                    <RotateCcw size={14} />
-                  </button>
+                  {interactiveEntry && (
+                    <Segmented<"interactive" | "png">
+                      small
+                      label="Chart view mode"
+                      value={viewMode}
+                      onChange={setViewMode}
+                      items={[
+                        { id: "interactive", label: "Interactive" },
+                        { id: "png", label: "Original PNG" },
+                      ]}
+                    />
+                  )}
 
-                  {chart.annotations && chart.annotations.length > 0 && (
+                  {!showingInteractive && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="Zoom out"
+                        onClick={() => transformRef.current?.zoomOut(0.4)}
+                        className="cb-btn cb-btn-sm px-2.5"
+                        title="Zoom out (-)"
+                      >
+                        <ZoomOut size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Reset zoom"
+                        onClick={() => transformRef.current?.resetTransform()}
+                        className="cb-btn cb-btn-sm px-2.5 font-mono text-xs"
+                        title="Fit / reset (0)"
+                      >
+                        {Math.round(zoomScale * 100)}%
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Zoom in"
+                        onClick={() => transformRef.current?.zoomIn(0.4)}
+                        className="cb-btn cb-btn-sm px-2.5"
+                        title="Zoom in (+)"
+                      >
+                        <ZoomIn size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Fit to view"
+                        onClick={() => transformRef.current?.resetTransform()}
+                        className="cb-btn cb-btn-sm hidden px-2.5 sm:inline-flex"
+                        title="Fit"
+                      >
+                        <RotateCcw size={14} />
+                      </button>
+                    </>
+                  )}
+
+                  {!showingInteractive && chart.annotations && chart.annotations.length > 0 && (
                     <button
                       type="button"
                       aria-pressed={showAnnotations}
@@ -423,58 +447,70 @@ export function ChartViewer({
                     </>
                   )}
 
-                  <TransformWrapper
-                    ref={transformRef}
-                    initialScale={1}
-                    minScale={0.6}
-                    maxScale={5}
-                    doubleClick={{ mode: "toggle", step: 2 }}
-                    onTransformed={(_, state) => setZoomScale(state.scale)}
-                  >
-                    <TransformComponent
-                      wrapperStyle={{ width: "100%", height: "100%" }}
-                      contentStyle={{
-                        width: "100%",
-                        height: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <div
-                        className={cn(
-                          "paper-frame relative max-h-full max-w-full shadow-2xl",
-                          darkAdapt && "dark-adapt",
-                        )}
-                      >
-                        <img
-                          src={assetUrl(chart.file)}
-                          alt={chart.alt}
-                          className="block max-h-[68vh] max-w-[90vw] object-contain lg:max-h-[72vh] lg:max-w-[66vw]"
-                        />
-                        <AnnotationLayer
-                          annotations={chart.annotations ?? []}
-                          visible={showAnnotations}
-                        />
-                      </div>
-                    </TransformComponent>
-                  </TransformWrapper>
-
-                  {/* Zoomed Minimap (> 1.5x) */}
-                  {zoomScale > 1.5 && (
-                    <div className="cb-float absolute bottom-4 right-4 z-20 hidden w-36 overflow-hidden rounded-xl p-1.5 sm:block">
-                      <div className="relative bg-white p-1">
-                        <img
-                          src={assetUrl(chart.file)}
-                          alt=""
-                          aria-hidden="true"
-                          className="h-20 w-full object-contain opacity-85"
-                        />
-                        <span className="absolute right-1 top-1 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
-                          {zoomScale.toFixed(1)}×
-                        </span>
-                      </div>
+                  {showingInteractive ? (
+                    <div className="cb-scroll flex max-h-full w-full max-w-[880px] items-center justify-center overflow-y-auto px-4 sm:px-10">
+                      <InteractiveChartRenderer
+                        project={project}
+                        chartId={chart.id}
+                        mode="stage"
+                      />
                     </div>
+                  ) : (
+                    <>
+                      <TransformWrapper
+                        ref={transformRef}
+                        initialScale={1}
+                        minScale={0.6}
+                        maxScale={5}
+                        doubleClick={{ mode: "toggle", step: 2 }}
+                        onTransformed={(_, state) => setZoomScale(state.scale)}
+                      >
+                        <TransformComponent
+                          wrapperStyle={{ width: "100%", height: "100%" }}
+                          contentStyle={{
+                            width: "100%",
+                            height: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <div
+                            className={cn(
+                              "paper-frame relative max-h-full max-w-full shadow-2xl",
+                              darkAdapt && "dark-adapt",
+                            )}
+                          >
+                            <img
+                              src={assetUrl(chart.file)}
+                              alt={chart.alt}
+                              className="block max-h-[68vh] max-w-[90vw] object-contain lg:max-h-[72vh] lg:max-w-[66vw]"
+                            />
+                            <AnnotationLayer
+                              annotations={chart.annotations ?? []}
+                              visible={showAnnotations}
+                            />
+                          </div>
+                        </TransformComponent>
+                      </TransformWrapper>
+
+                      {/* Zoomed Minimap (> 1.5x) */}
+                      {zoomScale > 1.5 && (
+                        <div className="cb-float absolute bottom-4 right-4 z-20 hidden w-36 overflow-hidden rounded-xl p-1.5 sm:block">
+                          <div className="relative bg-white p-1">
+                            <img
+                              src={assetUrl(chart.file)}
+                              alt=""
+                              aria-hidden="true"
+                              className="h-20 w-full object-contain opacity-85"
+                            />
+                            <span className="absolute right-1 top-1 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                              {zoomScale.toFixed(1)}×
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
 

@@ -1,0 +1,52 @@
+import type { ComponentType } from "react";
+import type { ProjectSlug } from "@/types";
+import {
+  SalesCategoryPieChart,
+  SalesDiscountPieChart,
+  SalesSubCategoryPieChart,
+} from "./SalesPieCharts";
+import { SalesSunburstChart } from "./InteractiveSunburstChart";
+
+export interface InteractiveChartEntry {
+  kindLabel: string;
+  Component: ComponentType<{ mode: "card" | "stage" }>;
+}
+
+/**
+ * Central registry of charts upgraded from static notebook PNGs to real, live interactive visualizations.
+ * Key format: `${project}:${chartId}`
+ *
+ * Batch 1 (Pie / Donut charts):
+ *  - sales:01 — Category distribution (order lines)
+ *  - sales:03 — Order lines per sub-category (all 17)
+ *  - sales:11 — Discount level mix (all 12 tiers)
+ */
+const REGISTRY: Record<string, InteractiveChartEntry> = {
+  "sales:01": {
+    kindLabel: "Interactive Pie",
+    Component: SalesCategoryPieChart,
+  },
+  "sales:02": {
+    kindLabel: "Interactive Sunburst",
+    Component: SalesSunburstChart,
+  },
+  "sales:03": {
+    kindLabel: "Interactive Pie",
+    Component: SalesSubCategoryPieChart,
+  },
+  "sales:11": {
+    kindLabel: "Interactive Pie",
+    Component: SalesDiscountPieChart,
+  },
+};
+
+export function getInteractiveChart(
+  project: ProjectSlug,
+  chartId: string,
+): InteractiveChartEntry | null {
+  return REGISTRY[`${project}:${chartId}`] ?? null;
+}
+
+export function hasInteractiveChart(project: ProjectSlug, chartId: string): boolean {
+  return Boolean(getInteractiveChart(project, chartId));
+}

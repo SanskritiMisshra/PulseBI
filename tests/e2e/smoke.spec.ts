@@ -58,16 +58,49 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.keyboard.press("1");
   await expect(page).toHaveURL(/#\/sales\/gallery/);
   await expect(page.getByText("20 of 20 charts")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Live \(4\)/ })).toBeVisible();
+  await page.getByRole("button", { name: /Live \(4\)/ }).click();
+  await expect(page.getByText("4 of 20 charts")).toBeVisible();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: "docs/screenshots/09-gallery-live-pies-dark-1280.png", fullPage: true });
+  await page.getByRole("button", { name: /Live \(4\)/ }).click();
 
-  // Inline sub-view PillTabs (Gallery | Story)
-  await expect(page.getByRole("navigation", { name: "Sales sub-view switcher" })).toBeVisible();
+  // Inline sub-view PillTabs (Gallery | Story) -> verify Story Mode renders live interactive pie #01 and sunburst #02
+  const subViewNav = page.getByRole("navigation", { name: "Sales sub-view switcher" });
+  await expect(subViewNav).toBeVisible();
+  await subViewNav.getByRole("button", { name: "Story" }).click();
+  await expect(page).toHaveURL(/#\/sales\/story/);
+  await expect(page.getByText("Live · Interactive Pie")).toBeVisible();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: "docs/screenshots/10-story-interactive-pie01-dark-1280.png", fullPage: true });
 
-  // Lightbox deep link (#03 with caveat & annotations)
+  // Advance to Step 2 in Story Mode -> Interactive Sunburst (#02)
+  await page.getByRole("button", { name: "Next chart" }).click();
+  await expect(page.getByText("Live · Interactive Sunburst")).toBeVisible();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: "docs/screenshots/12-story-interactive-sunburst02-dark-1280.png", fullPage: true });
+
+  // Lightbox deep link (#02 Sunburst click-to-zoom into Technology)
+  await page.goto("./#/sales/gallery/02");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.getByRole("button", { name: /Technology.*Zoom/ }).click();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: "docs/screenshots/13-lightbox-sunburst02-zoomed-dark-1280.png" });
+  await page.getByRole("button", { name: "All Categories" }).click();
+
+  // Lightbox deep link (#03 interactive pie with Loss-makers spotlight + toggle to Pie)
   await page.goto("./#/sales/gallery/03");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
   await expect(page.getByText("Order lines per sub-category").first()).toBeVisible();
+  await page.getByRole("button", { name: /Loss-makers \(3\)/ }).click();
   await page.waitForTimeout(450);
   await page.screenshot({ path: "docs/screenshots/06-lightbox-sales-03-dark-1280.png" });
+
+  // Also test #11 Discount Mix interactive pie in Lightbox
+  await page.goto("./#/sales/gallery/11");
+  await page.getByRole("button", { name: /Spotlight 70–80 % tail/ }).click();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: "docs/screenshots/11-lightbox-pie11-discount-dark-1280.png" });
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeHidden();
 

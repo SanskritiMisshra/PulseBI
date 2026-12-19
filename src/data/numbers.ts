@@ -43,6 +43,49 @@ export const SALES_SUBCATEGORY_SHARE = [
   { subCategory: "Copiers", share: 0.68, lossMaker: false },
 ] as const;
 
+export interface SalesSunburstNode {
+  subCategory: string;
+  category: "Technology" | "Furniture" | "Office Supplies";
+  /** Chart-read total sales in $k from chart #04 (verified against exact dataset mean $229.86 × 9,994 = $2.297M) */
+  approxSalesK: number;
+  /** Chart-read total profit in $k from chart #04 (verified against exact dataset mean $28.66 × 9,994 = $286.4k) */
+  approxProfitK: number;
+  /** Exact order-line share (%) from chart #03 */
+  orderSharePct: number;
+  lossMaker: boolean;
+  approx: true;
+  note: string;
+}
+
+/**
+ * Hierarchical Category → Sub-Category data for Chart #02 Sunburst.
+ * Dollar totals are read from chart #04 and MUST render with `≈`; orderSharePct values are exact from chart #03.
+ */
+export const SALES_SUNBURST_NODES: readonly SalesSunburstNode[] = [
+  // Technology (≈ $836k sales · ≈ 36.4 % of sales · 18.5 % of order lines)
+  { subCategory: "Phones", category: "Technology", approxSalesK: 330, approxProfitK: 44.5, orderSharePct: 8.9, lossMaker: false, approx: true, note: "Largest sub-category by dollar sales; healthy profit contributor." },
+  { subCategory: "Machines", category: "Technology", approxSalesK: 189, approxProfitK: 3.4, orderSharePct: 1.15, lossMaker: false, approx: true, note: "High revenue per unit, but ≈ 31 % mean discount leaves almost zero profit." },
+  { subCategory: "Accessories", category: "Technology", approxSalesK: 167, approxProfitK: 41.9, orderSharePct: 7.75, lossMaker: false, approx: true, note: "Strong margin line with broad transaction volume." },
+  { subCategory: "Copiers", category: "Technology", approxSalesK: 150, approxProfitK: 55.6, orderSharePct: 0.68, lossMaker: false, approx: true, note: "Rarest sub-category (0.68 % of orders) yet #1 in total and mean profit." },
+
+  // Furniture (≈ $742k sales · ≈ 32.3 % of sales · 21.2 % of order lines)
+  { subCategory: "Chairs", category: "Furniture", approxSalesK: 328, approxProfitK: 26.6, orderSharePct: 6.17, lossMaker: false, approx: true, note: "Revenue anchor for Furniture; profitable despite moderate discounting." },
+  { subCategory: "Tables", category: "Furniture", approxSalesK: 207, approxProfitK: -17.7, orderSharePct: 3.19, lossMaker: true, approx: true, note: "Worst overall loss-maker — ≈ 26 % mean discount erases margin on high sales." },
+  { subCategory: "Bookcases", category: "Furniture", approxSalesK: 115, approxProfitK: -3.5, orderSharePct: 2.28, lossMaker: true, approx: true, note: "Unprofitable overall (≈ 21 % mean discount)." },
+  { subCategory: "Furnishings", category: "Furniture", approxSalesK: 92, approxProfitK: 13.1, orderSharePct: 9.58, lossMaker: false, approx: true, note: "Highest transaction volume in Furniture with steady positive profit." },
+
+  // Office Supplies (≈ $719k sales · ≈ 31.3 % of sales · 60.3 % of order lines)
+  { subCategory: "Storage", category: "Office Supplies", approxSalesK: 224, approxProfitK: 21.3, orderSharePct: 8.47, lossMaker: false, approx: true, note: "Top revenue generator inside Office Supplies." },
+  { subCategory: "Binders", category: "Office Supplies", approxSalesK: 203, approxProfitK: 30.2, orderSharePct: 15.2, lossMaker: false, approx: true, note: "#1 by order count (15.2 %) and highest mean discount (≈ 37 %)." },
+  { subCategory: "Appliances", category: "Office Supplies", approxSalesK: 108, approxProfitK: 18.1, orderSharePct: 4.66, lossMaker: false, approx: true, note: "Solid mid-tier Office Supplies revenue and profit." },
+  { subCategory: "Paper", category: "Office Supplies", approxSalesK: 78, approxProfitK: 34.1, orderSharePct: 13.7, lossMaker: false, approx: true, note: "#2 by order count with very high profit margin." },
+  { subCategory: "Supplies", category: "Office Supplies", approxSalesK: 47, approxProfitK: -1.2, orderSharePct: 1.9, lossMaker: true, approx: true, note: "Unprofitable overall — one of the 3 net loss-making lines." },
+  { subCategory: "Art", category: "Office Supplies", approxSalesK: 27, approxProfitK: 6.5, orderSharePct: 7.96, lossMaker: false, approx: true, note: "High transaction volume, small average ticket." },
+  { subCategory: "Envelopes", category: "Office Supplies", approxSalesK: 16.5, approxProfitK: 7.0, orderSharePct: 2.54, lossMaker: false, approx: true, note: "Small revenue share, strong profit margin." },
+  { subCategory: "Labels", category: "Office Supplies", approxSalesK: 12.5, approxProfitK: 5.5, orderSharePct: 3.64, lossMaker: false, approx: true, note: "Low-price staple with healthy margin." },
+  { subCategory: "Fasteners", category: "Office Supplies", approxSalesK: 3.0, approxProfitK: 0.9, orderSharePct: 2.17, lossMaker: false, approx: true, note: "Smallest sub-category by total dollar sales." },
+] as const;
+
 export const SALES_DISCOUNT_MIX = [
   { level: "0%", share: 48.0, approxLines: 4800, highDiscount: false },
   { level: "20%", share: 36.6, approxLines: 3650, highDiscount: false },

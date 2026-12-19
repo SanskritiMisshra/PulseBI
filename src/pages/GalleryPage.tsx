@@ -18,6 +18,8 @@ import {
 import type { GalleryLayout, ProjectSlug } from "@/types";
 import { getProject, getProjectCharts } from "@/data/projects";
 import { PaperFrame } from "@/components/ui/PaperFrame";
+import { getInteractiveChart } from "@/components/charts/interactiveRegistry";
+import { InteractiveChartRenderer } from "@/components/charts/InteractiveChartRegistry";
 import { Land, Segmented, Switch } from "@/components/ui/corbel-primitives";
 import { ChartViewer } from "@/components/viewer/ChartViewer";
 import { CompareView } from "@/components/viewer/CompareView";
@@ -44,6 +46,7 @@ export function GalleryPage({ project }: { project: ProjectSlug }) {
   const [section, setSection] = useState<string>("all");
   const [sort, setSort] = useState<SortMode>("story");
   const [favOnly, setFavOnly] = useState(false);
+  const [liveOnly, setLiveOnly] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [compareSeed, setCompareSeed] = useState<string | undefined>(undefined);
   const [slideshowStartId, setSlideshowStartId] = useState<string | null>(null);
@@ -81,10 +84,16 @@ export function GalleryPage({ project }: { project: ProjectSlug }) {
     [allCharts],
   );
 
+  const liveCount = useMemo(
+    () => allCharts.filter((c) => Boolean(getInteractiveChart(project, c.id))).length,
+    [allCharts, project],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = allCharts.filter((c) => {
       if (favOnly && !favSet.has(c.id)) return false;
+      if (liveOnly && !getInteractiveChart(project, c.id)) return false;
       if (section !== "all" && c.section !== section) return false;
       if (selectedTags.length > 0 && !selectedTags.every((t) => c.tags.includes(t))) return false;
       if (
@@ -105,7 +114,7 @@ export function GalleryPage({ project }: { project: ProjectSlug }) {
       return [...list].sort((a, b) => Number(favSet.has(b.id)) - Number(favSet.has(a.id)));
     }
     return list;
-  }, [allCharts, favOnly, favSet, query, section, selectedTags, sort]);
+  }, [allCharts, favOnly, favSet, liveOnly, project, query, section, selectedTags, sort]);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((cur) =>
@@ -118,6 +127,7 @@ export function GalleryPage({ project }: { project: ProjectSlug }) {
     setSelectedTags([]);
     setSection("all");
     setFavOnly(false);
+    setLiveOnly(false);
   };
 
   const downloadAllZip = async () => {
@@ -158,8 +168,8 @@ export function GalleryPage({ project }: { project: ProjectSlug }) {
 
   return (
     <div className="grid gap-5">
-      {/* Sticky Gallery Toolbar */}
-      <div className="cb-pane sticky top-[69px] z-20 p-3.5 sm:p-4">
+      {/* Gallery Filter Toolbar */}
+      <div className="cb-pane p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Search */}
           <label className="relative min-w-[180px] flex-1 sm:max-w-[260px]">
@@ -235,6 +245,21 @@ export function GalleryPage({ project }: { project: ProjectSlug }) {
 
           {/* Action buttons */}
           <div className="ml-auto flex flex-wrap items-center gap-1.5">
+            {liveCount > 0 && (
+              <button
+                type="button"
+                aria-pressed={liveOnly}
+                onClick={() => setLiveOnly((v) => !v)}
+                className={cn(
+                  "cb-btn cb-btn-sm",
+                  liveOnly && "border-[var(--cb-up)] bg-[var(--cb-up-soft)] text-[var(--cb-up)]",
+                )}
+              >
+                <span className="h-2 w-2 rounded-full bg-[var(--cb-up)]" aria-hidden="true" />
+                Live ({liveCount})
+              </button>
+            )}
+
             <button
               type="button"
               aria-pressed={favOnly}
@@ -360,6 +385,7 @@ export function GalleryPage({ project }: { project: ProjectSlug }) {
             const starred = favSet.has(chart.id);
             const viewed = viewedIds.includes(chart.id);
             const isList = layout === "list";
+            const interactiveEntry = getInteractiveChart(project, chart.id);
 
             return (
               <Land
@@ -372,15 +398,23 @@ export function GalleryPage({ project }: { project: ProjectSlug }) {
                   isList && "sm:flex-row sm:items-center sm:gap-5",
                 )}
               >
-                {/* Clickable paper frame image */}
+                {/* Interactive Live Chart OR Clickable Paper Frame */}
                 <div
                   className={cn(
                     "relative cursor-pointer",
-                    isList ? "sm:w-[320px] sm:flex-none" : "w-full",
+                    isList ? "sm:w-[340px] sm:flex-none" : "w-full",
                   )}
                   onClick={() => navigate(`/${project}/gallery/${chart.id}`)}
                 >
-                  <PaperFrame file={chart.file} alt={chart.alt} />
+                  {interactiveEntry ? (
+                    <InteractiveChartRenderer
+                      project={project}
+                      chartId={chart.id}
+                      mode="card"
+                    />
+                  ) : (
+                    <PaperFrame file={chart.file} alt={chart.alt} />
+                  )}
 
                   {/* Number badge + Viewed dot */}
                   <div className="pointer-events-none absolute left-2.5 top-2.5 flex items-center gap-1.5">
@@ -438,7 +472,12 @@ export function GalleryPage({ project }: { project: ProjectSlug }) {
                 {/* Card Body */}
                 <div className={cn("flex min-w-0 flex-1 flex-col gap-2", !isList && "mt-3")}>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {chart.interactiveInNotebook ? (
+                    {interactiveEntry ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cb-up-soft)] px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--cb-up)]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+                        Live · {interactiveEntry.kindLabel}
+                      </span>
+                    ) : chart.interactiveInNotebook ? (
                       <Tooltip.Provider delayDuration={150}>
                         <Tooltip.Root>
                           <Tooltip.Trigger asChild>
