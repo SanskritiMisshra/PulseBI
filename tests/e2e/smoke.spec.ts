@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors & responsive QA", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   const consoleErrors: string[] = [];
   page.on("console", (msg) => {
     if (msg.type() === "error") consoleErrors.push(msg.text());
@@ -58,12 +59,12 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.keyboard.press("1");
   await expect(page).toHaveURL(/#\/sales\/gallery/);
   await expect(page.getByText("20 of 20 charts")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Live \(11\)/ })).toBeVisible();
-  await page.getByRole("button", { name: /Live \(11\)/ }).click();
-  await expect(page.getByText("11 of 20 charts")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Live \(20\)/ })).toBeVisible();
+  await page.getByRole("button", { name: /Live \(20\)/ }).click();
+  await expect(page.getByText("20 of 20 charts")).toBeVisible();
   await page.waitForTimeout(450);
-  await page.screenshot({ path: "docs/screenshots/09-gallery-live-pies-dark-1280.png", fullPage: true });
-  await page.getByRole("button", { name: /Live \(11\)/ }).click();
+  await page.screenshot({ path: "docs/screenshots/09-gallery-live-all20-dark-1280.png", fullPage: true });
+  await page.getByRole("button", { name: /Live \(20\)/ }).click();
 
   // Inline sub-view PillTabs (Gallery | Story) -> verify Story Mode renders live interactive pie #01 and sunburst #02
   const subViewNav = page.getByRole("navigation", { name: "Sales sub-view switcher" });
@@ -122,23 +123,63 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.waitForTimeout(850);
   await page.screenshot({ path: "docs/screenshots/18-lightbox-sales12-dist-dark-1280.png" });
 
-  // Sales Lightbox deep link (#19 Bjork DrawdownChart: 48-Month Revenue & Seasonal Drawdowns)
+  // Sales Lightbox deep link (#19 Multi-Year Overlay default + year toggles)
   await page.goto("./#/sales/gallery/19");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
-  await page.waitForTimeout(950);
-  await page.screenshot({ path: "docs/screenshots/19-lightbox-sales19-drawdown-dark-1280.png" });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/screenshots/19-lightbox-sales19-overlay-dark-1280.png" });
 
-  // Sales Lightbox deep links (#07 Region & #08 State per Region DrawdownCharts)
+  // Sales Lightbox deep links (#07 Grouped Bar Region & #08 2x2 State per Region Bars — FIXED!)
   await page.goto("./#/sales/gallery/07");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
-  await page.waitForTimeout(950);
-  await page.screenshot({ path: "docs/screenshots/20-lightbox-sales07-region-drawdown-dark-1280.png" });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/screenshots/20-lightbox-sales07-region-bars-dark-1280.png" });
 
   await page.goto("./#/sales/gallery/08");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
-  await page.getByRole("button", { name: /East \(14\)/ }).click();
-  await page.waitForTimeout(950);
-  await page.screenshot({ path: "docs/screenshots/21-lightbox-sales08-state-drawdown-dark-1280.png" });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/screenshots/21-lightbox-sales08-2x2-bars-dark-1280.png" });
+
+  // Sales Lightbox deep links (#04 Total & Mean Bars, #09 City Treemap, #18 Dual Line, #20 3-Panel Segment)
+  await page.goto("./#/sales/gallery/04");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "docs/screenshots/22-lightbox-sales04-totalmean-dark-1280.png" });
+
+  await page.goto("./#/sales/gallery/09");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "docs/screenshots/23-lightbox-sales09-treemap-dark-1280.png" });
+
+  await page.goto("./#/sales/gallery/18");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "docs/screenshots/24-lightbox-sales18-dualline-dark-1280.png" });
+
+  await page.goto("./#/sales/gallery/20");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "docs/screenshots/25-lightbox-sales20-segments-dark-1280.png" });
+
+  // Traffic Gallery check (11 / 11 Live!) + Lightbox QA (#06 Coolwarm Heatmap, #07 Horizontal RF Importance, #11 Learning Curve)
+  await page.goto("./#/traffic/gallery");
+  await expect(page.getByRole("button", { name: /Live \(11\)/ })).toBeVisible();
+
+  await page.goto("./#/traffic/gallery/06");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "docs/screenshots/26-lightbox-traffic06-heatmap-dark-1280.png" });
+
+  await page.goto("./#/traffic/gallery/07");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "docs/screenshots/27-lightbox-traffic07-importance-dark-1280.png" });
+
+  await page.goto("./#/traffic/gallery/11");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "docs/screenshots/28-lightbox-traffic11-learningcurve-dark-1280.png" });
+
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeHidden();
   await page.goto("./#/sales/gallery");
