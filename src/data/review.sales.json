@@ -1,0 +1,92 @@
+[
+  {
+    "id": "sales-r1",
+    "number": 1,
+    "issue": "Pie titled \"Total Sales\" actually counts order lines (value_counts()), not sales",
+    "where": "Cell \"Pie Plot for Total Sales…\" (chart 03)",
+    "impact": "Misleads readers into thinking Binders and Paper lead dollar revenue when they actually lead order-line counts.",
+    "fix": "Use df.groupby('Sub-Category')['Sales'].sum() as values, or retitle \"Order lines per sub-category\".",
+    "severity": "High"
+  },
+  {
+    "id": "sales-r2",
+    "number": 2,
+    "issue": "Time-series title says 2014-2018, but data ends in 2017",
+    "where": "df_line plot (chart 18)",
+    "impact": "Misstates the temporal coverage of the dataset by a full year.",
+    "fix": "Fix the title to 2014–2017.",
+    "severity": "Medium"
+  },
+  {
+    "id": "sales-r3",
+    "number": 3,
+    "issue": "df_line.groupby('Order Date').mean() plots the average line value per day (very spiky)",
+    "where": "Time-series plot (chart 18)",
+    "impact": "Daily single-order spikes obscure overall revenue growth and seasonality.",
+    "fix": "Plot monthly totals with resample('M').sum() for a cleaner trend.",
+    "severity": "Medium"
+  },
+  {
+    "id": "sales-r4",
+    "number": 4,
+    "issue": "titlefont= is deprecated in recent Plotly versions",
+    "where": "Plotly layouts",
+    "impact": "Raises deprecation warnings or errors on newer Plotly releases.",
+    "fix": "Use title=dict(text=..., font=dict(size=...)).",
+    "severity": "Low"
+  },
+  {
+    "id": "sales-r5",
+    "number": 5,
+    "issue": "Discount pie labels are hard-coded in an assumed order and have a typo (o%)",
+    "where": "Discount pie (chart 11)",
+    "impact": "If discount frequency ordering changes on new data, labels silently mis-align with slice values.",
+    "fix": "Build labels from value_counts().index so labels and values can never mis-align.",
+    "severity": "Medium"
+  },
+  {
+    "id": "sales-r6",
+    "number": 6,
+    "issue": "Per-segment chart reuses the segments array from an earlier cell; order depends on first appearance in data",
+    "where": "Segment time plots (chart 20)",
+    "impact": "Non-deterministic subplot ordering across refreshes or re-sorted datasets.",
+    "fix": "Define an explicit list ['Consumer', 'Corporate', 'Home Office'].",
+    "severity": "Low"
+  },
+  {
+    "id": "sales-r7",
+    "number": 7,
+    "issue": "Region drill-down uses df['Region'].unique()[:4] order — non-deterministic across datasets",
+    "where": "Region→State chart (chart 08)",
+    "impact": "Subplot positions can shuffle if input row order changes.",
+    "fix": "Sort the region list explicitly before looping.",
+    "severity": "Low"
+  },
+  {
+    "id": "sales-r8",
+    "number": 8,
+    "issue": "No statistical test or margin metric — conclusions are visual",
+    "where": "Whole notebook",
+    "impact": "Discount-profit relationship and sub-category margins are not formally quantified.",
+    "fix": "Add profit margin (Profit/Sales), correlation of Discount vs Profit, and a regression/box-plot by discount bucket.",
+    "severity": "Medium"
+  },
+  {
+    "id": "sales-r9",
+    "number": 9,
+    "issue": "Single-order outliers (Wyoming, the 22.6 k sale) distort averages",
+    "where": "State chart, scatter (charts 08, 17)",
+    "impact": "Mean-based comparisons exaggerate small-sample states and single-transaction anomalies.",
+    "fix": "Report medians and order counts alongside averages.",
+    "severity": "Medium"
+  },
+  {
+    "id": "sales-r10",
+    "number": 10,
+    "issue": "Dates and Ship Mode were dropped, so delivery performance isn't analysed",
+    "where": "Cleaning step (§5.4)",
+    "impact": "Misses potential operational insight into shipping speed and mode cost.",
+    "fix": "Optional: retain Ship Date and Ship Mode to add Ship Date − Order Date delivery-time analysis.",
+    "severity": "Low"
+  }
+]

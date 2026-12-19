@@ -1,0 +1,234 @@
+{
+  "generatedAt": "2026-12-19T21:01:18.035Z",
+  "counts": {
+    "salesImages": 20,
+    "trafficImages": 11,
+    "customerImages": 0,
+    "reportsPresent": 0,
+    "reportsExpected": 3
+  },
+  "files": {
+    "icon.svg": {
+      "path": "icon.svg",
+      "bytes": 262,
+      "size": "262 B"
+    },
+    "images/sales/01_category_distribution_pie.png": {
+      "path": "images/sales/01_category_distribution_pie.png",
+      "bytes": 34538,
+      "size": "33.7 KB",
+      "width": 465,
+      "height": 490
+    },
+    "images/sales/02_sunburst_category_subcategory.png": {
+      "path": "images/sales/02_sunburst_category_subcategory.png",
+      "bytes": 119349,
+      "size": "116.6 KB",
+      "width": 1319,
+      "height": 1000
+    },
+    "images/sales/03_subcategory_pie_order_counts.png": {
+      "path": "images/sales/03_subcategory_pie_order_counts.png",
+      "bytes": 164832,
+      "size": "161.0 KB",
+      "width": 1319,
+      "height": 1000
+    },
+    "images/sales/04_total_and_mean_profit_sales_by_subcategory.png": {
+      "path": "images/sales/04_total_and_mean_profit_sales_by_subcategory.png",
+      "bytes": 59753,
+      "size": "58.4 KB",
+      "width": 1589,
+      "height": 590
+    },
+    "images/sales/05_mean_discount_by_subcategory.png": {
+      "path": "images/sales/05_mean_discount_by_subcategory.png",
+      "bytes": 37761,
+      "size": "36.9 KB",
+      "width": 700,
+      "height": 768
+    },
+    "images/sales/06_subcategory_orders_by_region.png": {
+      "path": "images/sales/06_subcategory_orders_by_region.png",
+      "bytes": 30497,
+      "size": "29.8 KB",
+      "width": 1393,
+      "height": 679
+    },
+    "images/sales/07_avg_sales_profit_by_region.png": {
+      "path": "images/sales/07_avg_sales_profit_by_region.png",
+      "bytes": 26542,
+      "size": "25.9 KB",
+      "width": 989,
+      "height": 590
+    },
+    "images/sales/08_avg_sales_profit_by_state_per_region.png": {
+      "path": "images/sales/08_avg_sales_profit_by_state_per_region.png",
+      "bytes": 141654,
+      "size": "138.3 KB",
+      "width": 1584,
+      "height": 1189
+    },
+    "images/sales/09_citywise_sales_treemap.png": {
+      "path": "images/sales/09_citywise_sales_treemap.png",
+      "bytes": 283109,
+      "size": "276.5 KB",
+      "width": 1319,
+      "height": 1000
+    },
+    "images/sales/10_state_sales_vs_profit_scatter.png": {
+      "path": "images/sales/10_state_sales_vs_profit_scatter.png",
+      "bytes": 40835,
+      "size": "39.9 KB",
+      "width": 1319,
+      "height": 450
+    },
+    "images/sales/11_discount_level_pie.png": {
+      "path": "images/sales/11_discount_level_pie.png",
+      "bytes": 52237,
+      "size": "51.0 KB",
+      "width": 1319,
+      "height": 450
+    },
+    "images/sales/12_discount_histogram.png": {
+      "path": "images/sales/12_discount_histogram.png",
+      "bytes": 24034,
+      "size": "23.5 KB",
+      "width": 1319,
+      "height": 450
+    },
+    "images/sales/13_sales_distribution_per_discount_level.png": {
+      "path": "images/sales/13_sales_distribution_per_discount_level.png",
+      "bytes": 79811,
+      "size": "77.9 KB",
+      "width": 1319,
+      "height": 1000
+    },
+    "images/sales/14_segment_sales_treemap.png": {
+      "path": "images/sales/14_segment_sales_treemap.png",
+      "bytes": 13356,
+      "size": "13.0 KB",
+      "width": 457,
+      "height": 300
+    },
+    "images/sales/15_segment_sales_bars.png": {
+      "path": "images/sales/15_segment_sales_bars.png",
+      "bytes": 34687,
+      "size": "33.9 KB",
+      "width": 1319,
+      "height": 450
+    },
+    "images/sales/16_segment_profit_bars.png": {
+      "path": "images/sales/16_segment_profit_bars.png",
+      "bytes": 34295,
+      "size": "33.5 KB",
+      "width": 1319,
+      "height": 450
+    },
+    "images/sales/17_sales_vs_profit_by_segment_scatter.png": {
+      "path": "images/sales/17_sales_vs_profit_by_segment_scatter.png",
+      "bytes": 125642,
+      "size": "122.7 KB",
+      "width": 2421,
+      "height": 729
+    },
+    "images/sales/18_avg_sales_profit_over_time.png": {
+      "path": "images/sales/18_avg_sales_profit_over_time.png",
+      "bytes": 146968,
+      "size": "143.5 KB",
+      "width": 2013,
+      "height": 709
+    },
+    "images/sales/19_monthly_sales_by_year.png": {
+      "path": "images/sales/19_monthly_sales_by_year.png",
+      "bytes": 120113,
+      "size": "117.3 KB",
+      "width": 1035,
+      "height": 629
+    },
+    "images/sales/20_monthly_sales_by_segment.png": {
+      "path": "images/sales/20_monthly_sales_by_segment.png",
+      "bytes": 300153,
+      "size": "293.1 KB",
+      "width": 1589,
+      "height": 1190
+    },
+    "images/traffic/01_page_views_distribution.png": {
+      "path": "images/traffic/01_page_views_distribution.png",
+      "bytes": 31653,
+      "size": "30.9 KB",
+      "width": 850,
+      "height": 547
+    },
+    "images/traffic/02_traffic_source_counts.png": {
+      "path": "images/traffic/02_traffic_source_counts.png",
+      "bytes": 15304,
+      "size": "14.9 KB",
+      "width": 571,
+      "height": 432
+    },
+    "images/traffic/03_session_duration_histogram.png": {
+      "path": "images/traffic/03_session_duration_histogram.png",
+      "bytes": 11183,
+      "size": "10.9 KB",
+      "width": 580,
+      "height": 413
+    },
+    "images/traffic/04_session_duration_vs_conversion.png": {
+      "path": "images/traffic/04_session_duration_vs_conversion.png",
+      "bytes": 45809,
+      "size": "44.7 KB",
+      "width": 863,
+      "height": 547
+    },
+    "images/traffic/05_corr_heatmap_label_encoded.png": {
+      "path": "images/traffic/05_corr_heatmap_label_encoded.png",
+      "bytes": 63558,
+      "size": "62.1 KB",
+      "width": 619,
+      "height": 522
+    },
+    "images/traffic/06_corr_heatmap_coolwarm.png": {
+      "path": "images/traffic/06_corr_heatmap_coolwarm.png",
+      "bytes": 68442,
+      "size": "66.8 KB",
+      "width": 1000,
+      "height": 785
+    },
+    "images/traffic/07_rf_feature_importance.png": {
+      "path": "images/traffic/07_rf_feature_importance.png",
+      "bytes": 35096,
+      "size": "34.3 KB",
+      "width": 989,
+      "height": 590
+    },
+    "images/traffic/08_rf_residual_plot.png": {
+      "path": "images/traffic/08_rf_residual_plot.png",
+      "bytes": 24468,
+      "size": "23.9 KB",
+      "width": 565,
+      "height": 393
+    },
+    "images/traffic/09_rf_actual_vs_predicted.png": {
+      "path": "images/traffic/09_rf_actual_vs_predicted.png",
+      "bytes": 27814,
+      "size": "27.2 KB",
+      "width": 590,
+      "height": 390
+    },
+    "images/traffic/10_rf_error_distribution.png": {
+      "path": "images/traffic/10_rf_error_distribution.png",
+      "bytes": 25737,
+      "size": "25.1 KB",
+      "width": 578,
+      "height": 455
+    },
+    "images/traffic/11_rf_learning_curve.png": {
+      "path": "images/traffic/11_rf_learning_curve.png",
+      "bytes": 37122,
+      "size": "36.3 KB",
+      "width": 790,
+      "height": 590
+    }
+  }
+}

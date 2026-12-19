@@ -1,0 +1,9 @@
+node_modules
+dist
+.vite
+playwright-report
+test-results
+*.log
+.DS_Store
+project_images.zip
+project_images/

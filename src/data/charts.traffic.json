@@ -1,0 +1,268 @@
+[
+  {
+    "id": "01",
+    "file": "images/traffic/01_page_views_distribution.png",
+    "title": "Distribution of page views",
+    "section": "Step 3 — Exploratory Visualisations",
+    "tags": ["distribution", "eda"],
+    "caption": "Seaborn histogram with KDE overlay of Page Views across 2,000 sessions.",
+    "insight": "Roughly bell-shaped, centred near 4–5 views (mean 4.95), range 0–14.",
+    "story": "Visitor page depth follows an approximately bell-shaped, mildly right-skewed distribution centred on 4–5 pages per session (mean 4.95, std 2.18), spanning 0 to 14 pages with very few sessions at the extremes.",
+    "alt": "Histogram with KDE curve of Page Views peaking at 4 to 5 views across 2,000 website sessions.",
+    "readLikeThis": [
+      "Bars show counts of sessions at each discrete Page Views value; the smooth line is a kernel density estimate.",
+      "Centre sits right around 4.95 views (median 5.0), showing consistent mid-funnel browsing."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "sns.histplot(df['Page Views'], kde=True)\nplt.title('Distribution of Page Views')"
+    },
+    "relatedFindings": ["traffic-f2"],
+    "mdAnchor": "71-distribution-of-page-views"
+  },
+  {
+    "id": "02",
+    "file": "images/traffic/02_traffic_source_counts.png",
+    "title": "Traffic source counts",
+    "section": "Step 3 — Exploratory Visualisations",
+    "tags": ["traffic-source", "eda"],
+    "caption": "Seaborn countplot of session counts across the five acquisition channels.",
+    "insight": "Organic is the largest source (≈ 785), then Paid, Referral, Social and Direct.",
+    "story": "Organic search dominates site acquisition at roughly 785 of 2,000 sessions (≈ 39 %), nearly double Paid traffic (≈ 430), followed by Referral (≈ 300), Social (≈ 270), and Direct (≈ 215).",
+    "alt": "Bar chart of session counts by Traffic Source: Organic (~785), Paid (~430), Referral (~300), Social (~270), Direct (~215).",
+    "readLikeThis": [
+      "Bar height shows session count per acquisition channel.",
+      "Organic brings the most volume, though later feature importance shows channel barely influences conversion rate."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "sns.countplot(x='Traffic Source', data=df)"
+    },
+    "relatedFindings": ["traffic-f2"],
+    "mdAnchor": "72-traffic-source-mix"
+  },
+  {
+    "id": "03",
+    "file": "images/traffic/03_session_duration_histogram.png",
+    "title": "Session duration histogram",
+    "section": "Step 3 — Exploratory Visualisations",
+    "tags": ["distribution", "eda"],
+    "caption": "Pandas histogram of Session Duration across 2,000 sessions.",
+    "insight": "Strongly right-skewed: most sessions are short (mean 3.02, max 20.29).",
+    "story": "Session duration exhibits a steep right skew: more than half of sessions finish under 2 units (median 1.99, mean 3.02), while a long tail stretches out to 20.29 — a pattern where log scaling typically helps linear models.",
+    "alt": "Right-skewed histogram of Session Duration with most sessions concentrated near 0 to 4 and a long tail to 20.29.",
+    "readLikeThis": [
+      "Most sessions cluster in the leftmost bins (under 2 units), pulling the median (1.99) below the mean (3.02).",
+      "Note: the notebook never verified whether units are minutes or seconds."
+    ],
+    "caveat": {
+      "text": "The notebook labels Session Duration as 'seconds' in chart 04, though the numeric scale (mean 3.02, max 20.29) looks like minutes without a confirming data dictionary.",
+      "reviewItemId": "traffic-r13"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "df['Session Duration'].plot(kind='hist')"
+    },
+    "relatedFindings": ["traffic-f2"],
+    "mdAnchor": "73-distribution-of-session-duration"
+  },
+  {
+    "id": "04",
+    "file": "images/traffic/04_session_duration_vs_conversion.png",
+    "title": "Session duration vs conversion rate",
+    "section": "Step 3 — Exploratory Visualisations",
+    "tags": ["conversion", "target", "caveat"],
+    "caption": "Scatter plot of Session Duration against rescaled Conversion Rate (÷100 scale, ceiling at 0.010).",
+    "insight": "Most points sit on a ceiling at the maximum conversion value; lower conversion appears mostly in shorter sessions.",
+    "story": "This single plot reveals the core modelling challenge of the dataset. Roughly 88.65 % of sessions sit flat on the upper ceiling at 0.010 (100 % conversion before dividing by 100), while sub-ceiling conversions occur almost exclusively during short sessions (≲ 5). That sharp threshold explains why linear regression struggles.",
+    "alt": "Scatter plot of Session Duration vs Conversion Rate showing a dense horizontal ceiling at 0.010 and lower conversion points clustered at short durations under 5.",
+    "readLikeThis": [
+      "Y-axis is rescaled (original 0.34–1.0 divided by 100 → 0.0034–0.010).",
+      "Watch the dense horizontal cap along the top edge and the drop-off confined to short sessions on the left."
+    ],
+    "caveat": {
+      "text": "≈ 88.65 % of rows sit exactly on the ceiling (1.0 / 0.010). Plain regression is poorly matched to a censored target, and the notebook's epsilon jitter cell was a no-op.",
+      "reviewItemId": "traffic-r7"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "sns.scatterplot(x='Session Duration', y='Conversion Rate', data=df)\nplt.title('Session Duration vs. Conversion Rate')"
+    },
+    "relatedFindings": ["traffic-f3"],
+    "annotations": [
+      { "x": 0.56, "y": 0.16, "label": "Ceiling at 0.010 (≈ 88.65%)", "text": "Nearly 9 in 10 sessions sit flat on the maximum conversion cap across all durations." },
+      { "x": 0.20, "y": 0.55, "label": "Low conversion only in short sessions", "text": "Below-cap points occur almost exclusively when Session Duration is short (≲ 5)." }
+    ],
+    "mdAnchor": "74-session-duration-vs-conversion-rate"
+  },
+  {
+    "id": "05",
+    "file": "images/traffic/05_corr_heatmap_label_encoded.png",
+    "title": "Correlation heatmap (default colours)",
+    "section": "Step 3 — Exploratory Visualisations",
+    "tags": ["correlation", "caveat"],
+    "caption": "Default-palette Seaborn Pearson correlation matrix after label-encoding Traffic Source.",
+    "insight": "Predictors are nearly uncorrelated with each other; Time on Page (0.23) and Session Duration (0.18) correlate most with conversion. Traffic Source is label-encoded, so its correlation is not meaningful.",
+    "story": "All pairwise correlations among predictors sit between −0.04 and +0.04, ruling out multicollinearity. Against Conversion Rate, Time on Page (0.23) and Session Duration (0.18) lead weakly. Note that Traffic Source was arbitrarily label-encoded (0–4), making its Pearson r (0.021) statistically meaningless.",
+    "alt": "7x7 Pearson correlation heatmap in default palette showing Time on Page (0.23) and Session Duration (0.18) highest with Conversion Rate.",
+    "readLikeThis": [
+      "Each cell shows Pearson r (−1 to +1); diagonal cells are 1.0 by definition.",
+      "Ignore Traffic Source's Pearson r (0.021) because alphabetical integer encoding imposes an arbitrary order."
+    ],
+    "caveat": {
+      "text": "Traffic Source is a nominal category that was LabelEncoded into 0–4 before computing Pearson correlation.",
+      "reviewItemId": "traffic-r9"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "df['Traffic Source'] = LabelEncoder().fit_transform(df['Traffic Source'])\nsns.heatmap(df.corr(), annot=True)"
+    },
+    "relatedFindings": ["traffic-f2"],
+    "mdAnchor": "75-correlation-heatmaps"
+  },
+  {
+    "id": "06",
+    "file": "images/traffic/06_corr_heatmap_coolwarm.png",
+    "title": "Correlation heatmap (coolwarm)",
+    "section": "Step 3 — Exploratory Visualisations",
+    "tags": ["correlation"],
+    "caption": "Diverging coolwarm correlation heatmap of the same 7×7 feature matrix.",
+    "insight": "Same matrix, clearer palette: Page Views 0.13, Previous Visits 0.11, Bounce Rate −0.049.",
+    "story": "Re-rendering the identical correlation matrix with a diverging coolwarm palette makes sign and magnitude easier to scan: engagement metrics trend modestly positive (Time on Page 0.23, Session Duration 0.18, Page Views 0.13, Previous Visits 0.11) while Bounce Rate is slightly negative (−0.049).",
+    "alt": "7x7 diverging coolwarm correlation heatmap showing weak positive correlations for engagement features and -0.049 for Bounce Rate.",
+    "readLikeThis": [
+      "Warm tones indicate positive correlation; cool tones indicate negative correlation.",
+      "Compare alongside chart 05 to see how diverging colour scales clarify weak effects around zero."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "numeric_df = df.select_dtypes(include=[np.number])\nsns.heatmap(numeric_df.corr(), annot=True, cmap='coolwarm', fmt='.2f')"
+    },
+    "relatedFindings": ["traffic-f2"],
+    "mdAnchor": "75-correlation-heatmaps"
+  },
+  {
+    "id": "07",
+    "file": "images/traffic/07_rf_feature_importance.png",
+    "title": "Random Forest feature importance",
+    "section": "Step 6 — Model Evaluation",
+    "tags": ["model", "importance"],
+    "caption": "Horizontal bar chart of Random Forest Regressor feature importances after OneHotEncoding Traffic Source.",
+    "insight": "Time on Page and Session Duration dominate (≈ 60 % combined); traffic-source levels each contribute very little.",
+    "story": "The Random Forest relies heavily on on-site engagement time: Time on Page (≈ 0.30) and Session Duration (≈ 0.29) carry roughly 60 % of total feature importance, ahead of Bounce Rate (≈ 0.17) and Page Views (≈ 0.12). Every individual Traffic Source channel contributes barely 1–1.5 %, showing that on-site behaviour outweighs referral origin.",
+    "alt": "Horizontal bar chart of Random Forest feature importances led by Time on Page (~0.30) and Session Duration (~0.29), with Traffic Source dummies near 0.01.",
+    "readLikeThis": [
+      "Longer bars mean greater share of split impurity reduction across the Random Forest trees.",
+      "Note: the notebook's written summary misquoted these top features (see Review #6); trust the chart."
+    ],
+    "caveat": {
+      "text": "The notebook's written summary listed Page Views and Previous Visits as top drivers, contradicting this chart (Time on Page, Session Duration, Bounce Rate).",
+      "reviewItemId": "traffic-r6"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "importances = regressor.feature_importances_\nsorted_idx = np.argsort(importances)[::-1]\nsns.barplot(x=importances[sorted_idx], y=np.array(feature_names)[sorted_idx])"
+    },
+    "relatedFindings": ["traffic-f2"],
+    "annotations": [
+      { "x": 0.72, "y": 0.19, "label": "Engagement time ≈ 60%", "text": "Time on Page (≈ 0.30) and Session Duration (≈ 0.29) carry ~60% of the model's predictive weight." },
+      { "x": 0.32, "y": 0.78, "label": "Traffic channels < 6% combined", "text": "Each one-hot Traffic Source level contributes only ≈ 0.01–0.015." }
+    ],
+    "mdAnchor": "102-feature-importance"
+  },
+  {
+    "id": "08",
+    "file": "images/traffic/08_rf_residual_plot.png",
+    "title": "Residual plot",
+    "section": "Step 6 — Model Evaluation",
+    "tags": ["model", "residuals", "caveat"],
+    "caption": "Residual scatter plot from the notebook — flagged because the x-axis mistakenly plotted SVR predictions (`y_pred`) instead of `rf_pred`.",
+    "insight": "Caveat: plotted against predictions left over from the last benchmark model (SVR), hence the single vertical column — not a valid RF diagnostic.",
+    "story": "This diagnostic is a textbook bug caught during audit. The code computed Random Forest residuals (`y_test - rf_pred`) for the y-axis, but accidentally passed `y_pred` — left in memory from the benchmark loop's last model (SVR) — to the x-axis. Because unscaled SVR predicted a near-constant ≈ 0.00672, every point collapsed into one vertical column.",
+    "alt": "Defective residual plot showing all points collapsed into a single vertical column at x ≈ 0.00672 due to plotting SVR predictions instead of Random Forest predictions.",
+    "readLikeThis": [
+      "Do NOT interpret this as a valid Random Forest residual plot.",
+      "The single vertical line occurs because x-axis used leftover SVR `y_pred` while y-axis used RF residuals."
+    ],
+    "caveat": {
+      "text": "Bug in notebook code: `plt.scatter(y_pred, residuals)` used leftover SVR predictions (`y_pred`) instead of `rf_pred`.",
+      "reviewItemId": "traffic-r3"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "residuals = y_test - rf_pred\nplt.scatter(y_pred, residuals, color='blue', alpha=0.5)  # BUG: should be rf_pred"
+    },
+    "relatedFindings": ["traffic-f4"],
+    "annotations": [
+      { "x": 0.50, "y": 0.48, "label": "Bug: SVR constant x-axis", "text": "Every point stacks at x ≈ 0.00672 because `y_pred` came from the unscaled SVR loop instead of `rf_pred`." }
+    ],
+    "mdAnchor": "105-residual-analysis"
+  },
+  {
+    "id": "09",
+    "file": "images/traffic/09_rf_actual_vs_predicted.png",
+    "title": "Actual vs predicted",
+    "section": "Step 6 — Model Evaluation",
+    "tags": ["model", "evaluation"],
+    "caption": "Scatter plot of actual vs Random Forest predicted Conversion Rate on the 400-row test set with 45° reference diagonal.",
+    "insight": "Predictions cluster in a narrow band near the top; the model cannot separate low-conversion sessions well.",
+    "story": "Most test points pile vertically along Actual = 0.010, where predictions span roughly 0.0086–0.0100. For the rare sessions with genuinely low conversion (0.005–0.009), predictions consistently sit above the red diagonal — demonstrating classic 'regression to the cap'.",
+    "alt": "Scatter plot of Actual vs Predicted conversion rate with a dense stack at Actual=0.010 and low-actual points consistently over-predicted above the red diagonal.",
+    "readLikeThis": [
+      "Points on the dashed red diagonal represent exact predictions; points above it are over-predictions.",
+      "Notice how rare low-converting sessions on the left almost all sit above the line."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "sns.scatterplot(x=y_test, y=rf_pred, alpha=0.6)\nplt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--')"
+    },
+    "relatedFindings": ["traffic-f1", "traffic-f3"],
+    "mdAnchor": "106-actual-vs-predicted"
+  },
+  {
+    "id": "10",
+    "file": "images/traffic/10_rf_error_distribution.png",
+    "title": "Distribution of prediction errors",
+    "section": "Step 6 — Model Evaluation",
+    "tags": ["model", "errors"],
+    "caption": "Histogram with KDE of test-set prediction errors (`y_test - rf_pred`).",
+    "insight": "Errors are sharply peaked around zero with a few large outliers (±0.003).",
+    "story": "More than half of the 400 test predictions land essentially at zero error (median absolute error = 0.000) because the cap is easy to hit. However, a pronounced left tail down to −0.0036 reflects large over-predictions on low-converting sessions — causing Shapiro–Wilk normality p = 0.00000.",
+    "alt": "Sharply peaked error histogram centred at 0 with a long negative tail down to -0.0036 and smaller positive tail to +0.0029.",
+    "readLikeThis": [
+      "Error = Actual − Predicted, so negative values (left tail) mean the model over-predicted.",
+      "The sharp central spike drives low MAPE (2.48 %) despite modest R² (0.22)."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "errors = y_test - rf_pred\nsns.histplot(errors, bins=30, kde=True)"
+    },
+    "relatedFindings": ["traffic-f1", "traffic-f3"],
+    "mdAnchor": "107-median-absolute-error-and-error-distribution"
+  },
+  {
+    "id": "11",
+    "file": "images/traffic/11_rf_learning_curve.png",
+    "title": "Learning curve",
+    "section": "Step 6 — Model Evaluation",
+    "tags": ["model", "overfitting"],
+    "caption": "5-fold cross-validation learning curve plotting Training R² (blue) and Cross-Validation R² (green) against training set size.",
+    "insight": "Training R² ≈ 0.9 versus CV R² ≈ 0.26 — a large train/validation gap (overfitting); CV improves slowly with more data.",
+    "story": "The learning curve diagnoses high variance clearly: the unregularised Random Forest achieves ≈ 0.90 R² on training folds while hovering near ≈ 0.26 on cross-validation. That wide persistent gap signals overfitting and suggests regularisation (max_depth, min_samples_leaf), richer features, or a classification framing.",
+    "alt": "Learning curve showing Training R² near 0.90 (blue) and Cross-Validation R² climbing slowly from ~0.12 to ~0.26 (green), indicating strong overfitting.",
+    "readLikeThis": [
+      "Blue curve = Training R²; green curve = 5-fold CV R²; shaded bands represent ±1 standard deviation.",
+      "A wide persistent vertical gap between blue and green signals overfitting (high variance)."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "train_sizes, train_scores, test_scores = learning_curve(rf_pipeline, X, y, cv=5, scoring='r2', train_sizes=np.linspace(0.1, 1.0, 5), random_state=42)"
+    },
+    "relatedFindings": ["traffic-f1", "traffic-f4"],
+    "annotations": [
+      { "x": 0.78, "y": 0.22, "label": "Training R² ≈ 0.90", "text": "Unregularised trees memorise the training fold almost completely." },
+      { "x": 0.78, "y": 0.72, "label": "CV R² ≈ 0.26 (overfitting gap)", "text": "Validation R² climbs slowly and lags ~0.64 below training R²." }
+    ],
+    "mdAnchor": "108-learning-curve"
+  }
+]

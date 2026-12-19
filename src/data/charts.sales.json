@@ -1,0 +1,494 @@
+[
+  {
+    "id": "01",
+    "file": "images/sales/01_category_distribution_pie.png",
+    "title": "Category distribution (order lines)",
+    "section": "5.5 Product category analysis",
+    "tags": ["category", "mix"],
+    "caption": "Pie chart showing the share of 9,994 order lines across Office Supplies, Furniture, and Technology.",
+    "insight": "Office Supplies 60.3 %, Furniture 21.2 %, Technology 18.5 % of order lines — volume is dominated by Office Supplies.",
+    "story": "Six out of every ten order lines in the US Superstore dataset belong to Office Supplies (6,026 lines), far ahead of Furniture (2,121) and Technology (1,847). Office Supplies drives transaction volume, though high transaction count does not automatically equal top profit.",
+    "alt": "Pie chart of order line counts by product category: Office Supplies 60.3%, Furniture 21.2%, Technology 18.5%.",
+    "readLikeThis": [
+      "Each slice represents the share of transaction rows (order lines), not dollar revenue.",
+      "Compare this volume mix against the sunburst next to see how revenue shifts toward Technology and Furniture."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "category_counts = df['Category'].value_counts()\naxs.pie(category_counts, labels=category_counts.index, autopct='%1.1f%%', startangle=140)"
+    },
+    "relatedFindings": ["sales-f1"],
+    "mdAnchor": "55-product-category--sub-category-analysis"
+  },
+  {
+    "id": "02",
+    "file": "images/sales/02_sunburst_category_subcategory.png",
+    "title": "Category → sub-category sunburst",
+    "section": "5.5 Product category analysis",
+    "tags": ["category", "hierarchy"],
+    "caption": "Two-ring Plotly sunburst sizing inner Categories and outer Sub-Categories by total dollar Sales.",
+    "insight": "Shows which sub-category belongs to which category; Technology is led by Phones, Furniture by Chairs and Tables.",
+    "story": "Switching from order counts to total sales revenue rebalances the picture immediately. Technology and Furniture expand dramatically: Phones anchors Technology, Chairs and Tables anchor Furniture, while Office Supplies breaks into a long tail led by Storage and Binders.",
+    "alt": "Sunburst chart showing Sales share by inner Category ring (Technology, Furniture, Office Supplies) and outer Sub-Category ring.",
+    "readLikeThis": [
+      "Inner ring shows the three top-level categories; outer ring subdivides each into its sub-categories.",
+      "Arc width is proportional to total dollar Sales rather than order count."
+    ],
+    "interactiveInNotebook": true,
+    "codeSnippet": {
+      "lang": "python",
+      "code": "fig = px.sunburst(df, path=['Category', 'Sub-Category'], values='Sales', color='Category', hover_data=['Sales', 'Quantity', 'Profit'])"
+    },
+    "relatedFindings": ["sales-f1"],
+    "annotations": [
+      { "x": 0.68, "y": 0.34, "label": "Technology → Phones", "text": "Phones is the single largest sub-category slice inside Technology by dollar sales." },
+      { "x": 0.33, "y": 0.68, "label": "Furniture → Chairs & Tables", "text": "Chairs and Tables drive most of Furniture's revenue footprint." }
+    ],
+    "mdAnchor": "55-product-category--sub-category-analysis"
+  },
+  {
+    "id": "03",
+    "file": "images/sales/03_subcategory_pie_order_counts.png",
+    "title": "Order lines per sub-category",
+    "section": "5.5 Product category analysis",
+    "tags": ["sub-category", "mix", "caveat"],
+    "caption": "Plotly pie chart showing the share of order lines across all 17 sub-categories (retitled accurately from the notebook's mislabeled 'Total Sales' title).",
+    "insight": "Binders 15.2 % and Paper 13.7 % lead order counts; Copiers 0.68 % and Machines 1.15 % are rarest. Caveat: the notebook titled this \"Total Sales\" but it counts order lines.",
+    "story": "Binders (15.2 %) and Paper (13.7 %) account for nearly a third of all order lines because they are inexpensive staples. By contrast, Copiers (0.68 %) and Machines (1.15 %) are rare big-ticket purchases. Note the important audit caveat: the original notebook titled this chart 'Total Sales' even though it plotted value_counts().",
+    "alt": "Pie chart of order line share across 17 sub-categories led by Binders at 15.2% and Paper at 13.7%, with Copiers smallest at 0.68%.",
+    "readLikeThis": [
+      "Slices show percentage of order lines (value_counts), NOT revenue.",
+      "High-frequency low-price items sit at the top; rare high-ticket items like Copiers sit below 1 %."
+    ],
+    "caveat": {
+      "text": "The notebook titled this chart 'Pie Plot for Total Sales', but the code passed Sub-Category.value_counts() (order lines), not Sales sums.",
+      "reviewItemId": "sales-r1"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "data = go.Pie(labels=df['Sub-Category'].value_counts().index, values=df['Sub-Category'].value_counts(), textinfo='label+percent')"
+    },
+    "relatedFindings": ["sales-f1"],
+    "annotations": [
+      { "x": 0.66, "y": 0.25, "label": "Binders (15.2%) & Paper (13.7%)", "text": "High-volume office staples dominate transaction counts." },
+      { "x": 0.28, "y": 0.09, "label": "Title caveat", "text": "Original title reads 'Total Sales', but values are actually order-line counts." }
+    ],
+    "mdAnchor": "55-product-category--sub-category-analysis"
+  },
+  {
+    "id": "04",
+    "file": "images/sales/04_total_and_mean_profit_sales_by_subcategory.png",
+    "title": "Total & mean profit and sales per sub-category",
+    "section": "5.6 Profit & sales per sub-category",
+    "tags": ["profit", "sales", "sub-category"],
+    "caption": "Side-by-side grouped bar charts comparing total (left) and per-order-line mean (right) Profit and Sales across all 17 sub-categories.",
+    "insight": "Tables, Bookcases and Supplies are unprofitable overall; Machines have high sales but very little profit; Copiers have the highest mean profit.",
+    "story": "Putting Sales and Profit side by side exposes the margin leak. Chairs and Phones lead total revenue, yet Tables, Bookcases, and Supplies end up in negative total profit. On a per-line basis (right panel), Copiers stand out with the highest mean sales and profit, whereas Machines generate large tickets with almost no profit left over.",
+    "alt": "Two grouped bar charts showing Total Profit and Sales (left) and Mean Profit and Sales (right) for each of the 17 sub-categories.",
+    "readLikeThis": [
+      "Left panel compares cumulative totals across 2014–2017; right panel compares averages per order line.",
+      "Look for bars where Sales is tall but Profit dips near or below zero (Tables, Machines, Bookcases, Supplies)."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "grouped_sum = df.groupby('Sub-Category')[['Profit', 'Sales']].sum().reset_index()\ngrouped_mean = df.groupby('Sub-Category')[['Profit', 'Sales']].mean().reset_index()"
+    },
+    "relatedFindings": ["sales-f1", "sales-f2"],
+    "annotations": [
+      { "x": 0.44, "y": 0.72, "label": "Tables loss", "text": "Tables generate strong total sales (~207k) yet suffer the worst overall negative profit (~−18k)." },
+      { "x": 0.69, "y": 0.25, "label": "Copiers mean profit", "text": "Copiers achieve the highest mean sales (~2,200) and mean profit (~800) per order line." }
+    ],
+    "mdAnchor": "56-profit--sales-per-sub-category"
+  },
+  {
+    "id": "05",
+    "file": "images/sales/05_mean_discount_by_subcategory.png",
+    "title": "Mean discount per sub-category",
+    "section": "5.7 Discount analysis (sub-category)",
+    "tags": ["discount", "sub-category"],
+    "caption": "Bar chart of mean fractional discount applied per sub-category.",
+    "insight": "The most discounted lines (Binders ≈ 37 %, Machines ≈ 31 %, Tables ≈ 26 %) are the weakest on profit; Copiers are discounted far less.",
+    "story": "Here is the smoking gun behind the margin leak. The sub-categories receiving the heaviest average discounts — Binders (≈ 37 %), Machines (≈ 31 %), Tables (≈ 26 %), and Bookcases (≈ 21 %) — align directly with the weakest profit performers. Meanwhile, lucrative Copiers carry far lower average discounts (≈ 16 %).",
+    "alt": "Bar chart of mean discount by sub-category highlighting Binders (~0.37), Machines (~0.31), and Tables (~0.26) as highest.",
+    "readLikeThis": [
+      "Bar height shows average discount fraction (0.37 = 37 % mean discount).",
+      "Compare directly against chart 04 (profit & sales) using Compare Mode to see discount-driven margin erosion."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "grouped_discount_mean = df.groupby('Sub-Category')['Discount'].mean().reset_index()\nsns.barplot(data=grouped_discount_mean, x='Sub-Category', y='Discount', color='lightblue')"
+    },
+    "relatedFindings": ["sales-f3"],
+    "annotations": [
+      { "x": 0.26, "y": 0.19, "label": "Binders ≈ 37%", "text": "Highest mean discount across all 17 sub-categories." },
+      { "x": 0.65, "y": 0.29, "label": "Machines ≈ 31%", "text": "Heavy discounting explains why high Machine revenue yields almost zero net profit." },
+      { "x": 0.90, "y": 0.37, "label": "Tables ≈ 26%", "text": "Heavy discounting pushes Tables deeply into negative total profit." }
+    ],
+    "mdAnchor": "57-discount-analysis-per-sub-category"
+  },
+  {
+    "id": "06",
+    "file": "images/sales/06_subcategory_orders_by_region.png",
+    "title": "Sub-category order counts by region",
+    "section": "5.8 Regional analysis",
+    "tags": ["region", "sub-category"],
+    "caption": "Grouped countplot of order lines per sub-category broken out across the four US regions.",
+    "insight": "West and East lead in order counts across most sub-categories; South is lowest.",
+    "story": "Across nearly every product line, regional order volume follows the same hierarchy: West and East lead, Central trails behind, and South records the fewest order lines. Binders and Paper are the busiest lines in every region.",
+    "alt": "Grouped bar chart of order line counts per sub-category colored by Region (South, West, Central, East).",
+    "readLikeThis": [
+      "Four grouped bars per sub-category compare regional transaction volume.",
+      "Consistent bar ordering shows demand mix is similar geographically, even when total volume differs."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "plt.figure(figsize=(17, 8))\nsns.countplot(x='Sub-Category', hue='Region', data=df)"
+    },
+    "relatedFindings": ["sales-f5"],
+    "mdAnchor": "58-regional-analysis"
+  },
+  {
+    "id": "07",
+    "file": "images/sales/07_avg_sales_profit_by_region.png",
+    "title": "Average sales & profit by region",
+    "section": "5.8 Regional analysis",
+    "tags": ["region", "profit"],
+    "caption": "Grouped bar chart comparing average Sales and average Profit per order line across Central, East, South, and West.",
+    "insight": "Central has the lowest average profit (≈ 17); South has the highest average ticket; West and East lead on profit per line.",
+    "story": "Average ticket size and profitability diverge by region. South posts the highest average sales per order line (≈ 242), while West (≈ 34) and East (≈ 32) lead on average profit. Central lags noticeably at roughly half West's profit per order line (≈ 17).",
+    "alt": "Bar chart showing Average Sales and Average Profit per order line for Central, East, South, and West regions.",
+    "readLikeThis": [
+      "Left bar per region is mean Sales; right bar is mean Profit per order line.",
+      "Compare Central's thin profit bar (~17) against West (~34) and East (~32)."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "grouped_data = df.groupby('Region')[['Sales', 'Profit']].mean().reset_index()\nsns.barplot(data=grouped_data.melt(id_vars='Region'), x='Region', y='Value', hue='Metric')"
+    },
+    "relatedFindings": ["sales-f5"],
+    "annotations": [
+      { "x": 0.25, "y": 0.78, "label": "Central profit lag (≈ 17)", "text": "Central achieves roughly half the average profit per line of West and East." },
+      { "x": 0.62, "y": 0.16, "label": "South highest avg ticket", "text": "South averages the highest sales per order line (≈ 242) despite lowest order volume." }
+    ],
+    "mdAnchor": "58-regional-analysis"
+  },
+  {
+    "id": "08",
+    "file": "images/sales/08_avg_sales_profit_by_state_per_region.png",
+    "title": "Average sales & profit by state, per region",
+    "section": "5.8 Regional analysis",
+    "tags": ["state", "region", "outliers"],
+    "caption": "2×2 small-multiples grid drilling down from each of the four regions into per-state average Sales and Profit.",
+    "insight": "Wyoming and Vermont show very high average sales driven by few large orders; several states (e.g. Ohio, Pennsylvania, Illinois, Texas, Colorado) average a loss.",
+    "story": "Drilling down to the state level exposes two things averages hide: tiny-sample outliers like Wyoming and Vermont spike dramatically because of a handful of large orders, while major states across every region — including Texas, Illinois, Ohio, Pennsylvania, Florida, and Colorado — run at a negative average profit.",
+    "alt": "Four-panel bar chart showing average sales and profit by US state grouped into South, West, Central, and East regions.",
+    "readLikeThis": [
+      "All four panels share the same y-axis scale so extreme outliers stand out immediately.",
+      "Look below the zero line to spot states averaging a loss (e.g. Ohio, Pennsylvania, Illinois, Texas, Colorado)."
+    ],
+    "caveat": {
+      "text": "Single-order outliers (such as Wyoming) heavily skew state averages; medians and order counts are not plotted alongside means.",
+      "reviewItemId": "sales-r9"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "for i in range(4):\n    df_region = df[df.Region == regions[i]]\n    grouped_data = df_region.groupby(['State'])[['Sales', 'Profit']].mean().reset_index()"
+    },
+    "relatedFindings": ["sales-f5", "sales-f6"],
+    "mdAnchor": "58-regional-analysis"
+  },
+  {
+    "id": "09",
+    "file": "images/sales/09_citywise_sales_treemap.png",
+    "title": "City-wise sales treemap",
+    "section": "5.9 State & city analysis",
+    "tags": ["city", "state", "geography"],
+    "caption": "Plotly hierarchical treemap showing cumulative dollar sales nested by State → City.",
+    "insight": "Revenue is concentrated in a few metros — New York City, Los Angeles, Seattle, San Francisco, Philadelphia.",
+    "story": "Geographic revenue is heavily concentrated in major metropolitan hubs. New York City (≈ 256k), Los Angeles (≈ 175k), Seattle (≈ 119k), San Francisco (≈ 112k), and Philadelphia (≈ 109k) command large blocks of total store sales, while hundreds of smaller cities form a fine mosaic.",
+    "alt": "Treemap of total sales by US State and City, with largest tiles for New York City, Los Angeles, Seattle, San Francisco, and Philadelphia.",
+    "readLikeThis": [
+      "Tile area represents total cumulative sales across 2014–2017.",
+      "Cities are grouped inside their parent State container."
+    ],
+    "interactiveInNotebook": true,
+    "codeSnippet": {
+      "lang": "python",
+      "code": "temp = df[['State', 'City', 'Sales']].groupby(['State', 'City'])['Sales'].sum().reset_index()\nfig = px.treemap(temp, path=['State', 'City'], values='Sales')"
+    },
+    "relatedFindings": ["sales-f6"],
+    "mdAnchor": "59-state--city-analysis"
+  },
+  {
+    "id": "10",
+    "file": "images/sales/10_state_sales_vs_profit_scatter.png",
+    "title": "State sales vs profit",
+    "section": "5.9 State & city analysis",
+    "tags": ["state", "profit"],
+    "caption": "Plotly bubble scatter of state-level total Sales (x) versus total Profit (y), with bubble size mapped to Quantity.",
+    "insight": "Two high-sales states earn ≈ 70 k+ profit, while several large-sales states sit below zero (one at ≈ 170 k sales shows ≈ −25 k).",
+    "story": "High state revenue does not guarantee profitability. Two top-performing states sit near ≈ 70k+ total profit in the upper right, whereas roughly ten states — including a major market around ≈ 170k in sales losing ≈ −25k — sit below the zero-profit line.",
+    "alt": "Bubble scatter plot of State total Sales vs total Profit showing two top profit leaders above 70k and several high-sales states below zero.",
+    "readLikeThis": [
+      "Horizontal axis = cumulative state Sales; vertical axis = cumulative state Profit; bubble radius = total Quantity.",
+      "Any bubble beneath y = 0 is a net loss-making state regardless of revenue size."
+    ],
+    "interactiveInNotebook": true,
+    "codeSnippet": {
+      "lang": "python",
+      "code": "fig = go.Figure(data=px.scatter(x=df_notime.groupby('State').sum()['Sales'], y=df_notime.groupby('State').sum()['Profit'], size=df_notime.groupby('State').sum()['Quantity']))"
+    },
+    "relatedFindings": ["sales-f6"],
+    "annotations": [
+      { "x": 0.85, "y": 0.22, "label": "Top profit leaders (≈ 70k+)", "text": "Two high-revenue states generate over 70k in cumulative profit each." },
+      { "x": 0.43, "y": 0.84, "label": "High-sales loss-maker", "text": "A state near ≈ 170k in total sales runs an overall loss of ≈ −25k." }
+    ],
+    "mdAnchor": "59-state--city-analysis"
+  },
+  {
+    "id": "11",
+    "file": "images/sales/11_discount_level_pie.png",
+    "title": "Discount level mix",
+    "section": "5.10 Discount deep-dive",
+    "tags": ["discount"],
+    "caption": "Plotly pie chart showing the share of order lines across the 12 discrete discount tiers.",
+    "insight": "48 % of lines have no discount, 36.6 % have 20 %, and ≈ 7 % have 70–80 % discounts that wipe out margin.",
+    "story": "Most orders sit cleanly at either 0 % discount (48 %) or 20 % discount (36.6 %). The damaging tail is concentrated in deep clearance tiers: 70 % (4.18 %) and 80 % (3.0 %) combine for roughly 7 % of all order lines and erode store margin heavily.",
+    "alt": "Pie chart of order line shares by discount percentage: 0% is 48%, 20% is 36.6%, 70% is 4.18%, 80% is 3%.",
+    "readLikeThis": [
+      "Each slice shows the share of order lines carrying that exact discount rate.",
+      "Notice the typo 'o% Discount' in the original notebook export — documented in the Review tab."
+    ],
+    "interactiveInNotebook": true,
+    "caveat": {
+      "text": "Original notebook hard-coded discount labels in an assumed order with a typo ('o% Discount') instead of deriving labels from value_counts().index.",
+      "reviewItemId": "sales-r5"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "trace_pie = go.Pie(labels=labels, values=df_notime['Discount'].value_counts(), textinfo='label+percent')"
+    },
+    "relatedFindings": ["sales-f4"],
+    "annotations": [
+      { "x": 0.65, "y": 0.54, "label": "0% Discount (48%)", "text": "Nearly half of all order lines sell at full list price." },
+      { "x": 0.34, "y": 0.22, "label": "70–80% tail (≈ 7%)", "text": "Deep 70% (4.18%) and 80% (3%) clearance tiers drive severe negative profit." }
+    ],
+    "mdAnchor": "510-discount-deep-dive"
+  },
+  {
+    "id": "12",
+    "file": "images/sales/12_discount_histogram.png",
+    "title": "Discount histogram",
+    "section": "5.10 Discount deep-dive",
+    "tags": ["discount"],
+    "caption": "Plotly histogram showing order-line frequency at each discount fraction from 0.0 to 0.8.",
+    "insight": "Two spikes dominate: 0 % (≈ 4,800 lines) and 20 % (≈ 3,650 lines); a long tail runs to 80 %.",
+    "story": "Viewed on a linear count axis, the bimodal discount structure is unmistakable: towering spikes at 0 % (≈ 4,800 lines) and 20 % (≈ 3,650 lines), followed by smaller bumps extending all the way out to 70 % and 80 %.",
+    "alt": "Histogram of discount values with two dominant spikes at 0.0 (~4,800) and 0.2 (~3,650) and smaller bars up to 0.8.",
+    "readLikeThis": [
+      "X-axis is fractional discount (0 to 0.8); y-axis is raw count of order lines.",
+      "Bars at 0.7 and 0.8 represent hundreds of deeply discounted transactions."
+    ],
+    "interactiveInNotebook": true,
+    "codeSnippet": {
+      "lang": "python",
+      "code": "data = go.Histogram(x=df_notime.sort_values('Discount')['Discount'])\niplot(dict(data=data, layout=layout))"
+    },
+    "relatedFindings": ["sales-f4"],
+    "mdAnchor": "510-discount-deep-dive"
+  },
+  {
+    "id": "13",
+    "file": "images/sales/13_sales_distribution_per_discount_level.png",
+    "title": "Sales distribution per discount level",
+    "section": "5.10 Discount deep-dive",
+    "tags": ["discount", "distribution"],
+    "caption": "6×2 Plotly subplot matrix showing the distribution of order-line Sales inside each of the 12 discount tiers.",
+    "insight": "At every discount level most lines are small-ticket with right-skewed tails; high-discount levels (70 %, 80 %) are almost all low-value lines.",
+    "story": "Breaking sales distributions out by discount tier shows that 70 % and 80 % discounts are overwhelmingly applied to low-value order lines (mostly under $500). The store is sacrificing margin on cheap tickets rather than moving high-value inventory.",
+    "alt": "Twelve small-multiple histograms of Sales values, one per discount level from 0% to 80%.",
+    "readLikeThis": [
+      "Each subplot isolates one discount bucket (0 % through 80 %) and plots its order-line Sales histogram.",
+      "Note the bottom row (70 % and 80 %): tickets cluster tightly at low dollar values."
+    ],
+    "interactiveInNotebook": true,
+    "codeSnippet": {
+      "lang": "python",
+      "code": "fig = make_subplots(6, 2, subplot_titles=[...])\nfig.add_trace(go.Histogram(x=df_notime[df_notime['Discount'] == 0]['Sales']), 1, 1)"
+    },
+    "relatedFindings": ["sales-f4"],
+    "mdAnchor": "510-discount-deep-dive"
+  },
+  {
+    "id": "14",
+    "file": "images/sales/14_segment_sales_treemap.png",
+    "title": "Segment sales treemap",
+    "section": "5.11 Customer-segment analysis",
+    "tags": ["segment"],
+    "caption": "Squarify treemap comparing total dollar Sales across Consumer, Corporate, and Home Office.",
+    "insight": "Consumer is the largest segment, then Corporate, then Home Office.",
+    "story": "By total revenue footprint, Consumer fills the largest block, followed by Corporate and then Home Office. On its own, however, total share hides per-transaction value — which the next two bar charts uncover.",
+    "alt": "Three-block treemap of total sales across Consumer (largest), Corporate (middle), and Home Office (smallest).",
+    "readLikeThis": [
+      "Rectangle area is proportional to total cumulative sales per segment.",
+      "Pair this with charts 15 and 16 to contrast total revenue vs average value per transaction."
+    ],
+    "interactiveInNotebook": true,
+    "codeSnippet": {
+      "lang": "python",
+      "code": "squarify.plot(sizes=df_tree['Sales'], label=df_tree['Segment'], color=['#F05454', '#30475E', '#222831'], alpha=0.7)"
+    },
+    "relatedFindings": ["sales-f7"],
+    "mdAnchor": "511-customer-segment-analysis"
+  },
+  {
+    "id": "15",
+    "file": "images/sales/15_segment_sales_bars.png",
+    "title": "Segment sales: total vs average",
+    "section": "5.11 Customer-segment analysis",
+    "tags": ["segment", "sales"],
+    "caption": "Two-panel Plotly bar chart contrasting Total Sales (left) and Average Sales per line (right) across segments.",
+    "insight": "Consumer leads in total sales (≈ 1.16 M) but Home Office has the highest average sales per transaction (≈ 241).",
+    "story": "The ranking flips completely between totals and averages. Consumer dominates cumulative sales (≈ 1.16M) through high purchase frequency, but Home Office buyers spend more per transaction (≈ 241 average sales vs ≈ 224 for Consumer).",
+    "alt": "Side-by-side bar charts: Total Sales led by Consumer (~1.16M) on left, Average Sales led by Home Office (~241) on right.",
+    "readLikeThis": [
+      "Left chart shows cumulative segment revenue; right chart shows mean sales per order line.",
+      "Compare directly with chart 16 (Segment Profit) to see the identical ranking inversion."
+    ],
+    "interactiveInNotebook": true,
+    "codeSnippet": {
+      "lang": "python",
+      "code": "total_sales = [df[df['Segment'] == i]['Sales'].sum() for i in segments]\naverage_sales = [df[df['Segment'] == i]['Sales'].mean() for i in segments]"
+    },
+    "relatedFindings": ["sales-f7"],
+    "mdAnchor": "511-customer-segment-analysis"
+  },
+  {
+    "id": "16",
+    "file": "images/sales/16_segment_profit_bars.png",
+    "title": "Segment profit: total vs average",
+    "section": "5.11 Customer-segment analysis",
+    "tags": ["segment", "profit"],
+    "caption": "Two-panel Plotly bar chart contrasting Total Profit (left) and Average Profit per line (right) across segments.",
+    "insight": "Consumer leads in total profit (≈ 134 k) but Home Office has the highest average profit per transaction (≈ 34).",
+    "story": "Profitability mirrors sales: Consumer delivers the largest profit pool (≈ 134k), while Home Office is the most lucrative segment per transaction (≈ 34 average profit vs ≈ 26 for Consumer), making B2B and Home Office retention especially valuable.",
+    "alt": "Side-by-side bar charts: Total Profit led by Consumer (~134k) on left, Average Profit led by Home Office (~34) on right.",
+    "readLikeThis": [
+      "Left chart shows total segment profit; right chart shows average profit per order line.",
+      "Home Office earns roughly 30 % more profit per line than Consumer."
+    ],
+    "interactiveInNotebook": true,
+    "codeSnippet": {
+      "lang": "python",
+      "code": "total_profit = [df[df['Segment'] == i]['Profit'].sum() for i in segments]\naverage_profit = [df[df['Segment'] == i]['Profit'].mean() for i in segments]"
+    },
+    "relatedFindings": ["sales-f7"],
+    "mdAnchor": "511-customer-segment-analysis"
+  },
+  {
+    "id": "17",
+    "file": "images/sales/17_sales_vs_profit_by_segment_scatter.png",
+    "title": "Sales vs profit by segment",
+    "section": "5.11 Customer-segment analysis",
+    "tags": ["segment", "outliers"],
+    "caption": "Wide scatter plot of individual order-line Sales vs Profit coloured by Customer Segment and sized by Sales.",
+    "insight": "Profit grows with sales, but a few extreme orders deviate — a ≈ 22.6 k Home Office sale shows a loss.",
+    "story": "At the individual transaction level, most lines follow an upward diagonal where higher sales bring higher profit — except for dramatic outliers. The single largest order line (≈ 22.6k in Home Office) loses ≈ 1.8k, a Corporate line near ≈ 17.5k earns ≈ 8.4k, and a Consumer line near ≈ 4.5k loses ≈ 6.6k.",
+    "alt": "Scatter plot of individual order-line Sales vs Profit colored by Consumer, Corporate, and Home Office segments showing extreme profit and loss outliers.",
+    "readLikeThis": [
+      "Each dot is a single order line; colour indicates customer segment and size reflects Sales value.",
+      "Dots beneath y = 0 are unprofitable transactions — watch the extreme far-right Home Office outlier."
+    ],
+    "caveat": {
+      "text": "Extreme single-order outliers distort segment and state averages elsewhere in the notebook.",
+      "reviewItemId": "sales-r9"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "sns.scatterplot(x=df_scatter['Sales'], y=df_scatter['Profit'], hue=df_scatter['Segment'], size=df_scatter['Sales'], sizes=(100, 1000))"
+    },
+    "relatedFindings": ["sales-f7"],
+    "annotations": [
+      { "x": 0.94, "y": 0.62, "label": "≈ 22.6k Home Office loss", "text": "The single biggest order line in the dataset (~22.6k sales) finishes at a loss (~−1.8k)." },
+      { "x": 0.74, "y": 0.14, "label": "Best single line (≈ +8.4k)", "text": "A Corporate order (~17.5k sales) generates the highest single-line profit (~8.4k)." },
+      { "x": 0.24, "y": 0.89, "label": "Worst single loss (≈ −6.6k)", "text": "A heavily discounted Consumer order (~4.5k sales) causes the deepest loss (~−6.6k)." }
+    ],
+    "mdAnchor": "511-customer-segment-analysis"
+  },
+  {
+    "id": "18",
+    "file": "images/sales/18_avg_sales_profit_over_time.png",
+    "title": "Average sales & profit over time",
+    "section": "5.12 Time-series & seasonality",
+    "tags": ["time-series", "caveat"],
+    "caption": "Daily mean Sales and Profit line plot across 2014–2017 (corrected from the notebook's '2014-2018' title).",
+    "insight": "Daily average line value is very spiky; the notebook title says 2014–2018 but data ends in 2017.",
+    "story": "Plotting daily mean order values yields a noisy, spiky chart dominated by individual outlier days (such as early 2015's ≈ 4,300 sales spike paired with a ≈ −1,850 profit dip). Also note two caveats: the notebook titled it '2014-2018' even though orders end in December 2017, and monthly totals (chart 19) reveal the underlying trend far better.",
+    "alt": "Daily line chart of average Sales (red) and Profit (dark blue) from Jan 2014 to Dec 2017 with sharp spikes.",
+    "readLikeThis": [
+      "Red line traces daily mean Sales; dark line traces daily mean Profit.",
+      "Because it averages per day rather than summing per month, single large orders produce tall vertical spikes."
+    ],
+    "caveat": {
+      "text": "The notebook title says '2014-2018' even though the dataset ends in 2017, and daily means are overly spiky compared to monthly resampled totals.",
+      "reviewItemId": "sales-r2"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "df_line = df_time[['Order Date', 'Sales', 'Profit']].sort_values('Order Date').groupby('Order Date').mean()\nplt.plot(df_line.index, 'Sales', data=df_line)"
+    },
+    "relatedFindings": ["sales-f8"],
+    "mdAnchor": "512-time-series--seasonality-analysis"
+  },
+  {
+    "id": "19",
+    "file": "images/sales/19_monthly_sales_by_year.png",
+    "title": "Monthly sales by year",
+    "section": "5.12 Time-series & seasonality",
+    "tags": ["seasonality", "time-series"],
+    "caption": "Multi-year monthly total Sales lines (2014–2017) overlaid with the dashed 4-year monthly average.",
+    "insight": "Peaks in March, September, November, December; troughs in January, February, October; sales grow every year with 2017 strongest.",
+    "story": "Aggregating to monthly totals unlocks a crystal-clear seasonal rhythm. Demand reliably peaks in March, September, November, and December and dips in January, February, and October. Furthermore, each successive year steps upward, with 2017 reaching the highest peak in November.",
+    "alt": "Line chart of monthly total sales for 2014, 2015, 2016, and 2017 plus a dashed black 4-year average line showing peaks in Mar, Sep, Nov, Dec.",
+    "readLikeThis": [
+      "Each coloured line is one calendar year (2014–2017); the dashed black line is the 4-year monthly average.",
+      "Compare vertical stacking across months to see year-over-year growth on top of repeating seasonality."
+    ],
+    "codeSnippet": {
+      "lang": "python",
+      "code": "monthly_sales = df_time.groupby(['Year', 'Month'])['Sales'].sum().reset_index()\nsns.lineplot(data=monthly_sales, x='Month', y='Sales', hue='Year', marker='o')"
+    },
+    "relatedFindings": ["sales-f8"],
+    "annotations": [
+      { "x": 0.21, "y": 0.80, "label": "Jan–Feb trough", "text": "Post-holiday lull hits its annual low in February (4-yr average ≈ 15k)." },
+      { "x": 0.72, "y": 0.30, "label": "September spike", "text": "Consistent autumn surge across all four years." },
+      { "x": 0.86, "y": 0.14, "label": "Nov–Dec peak (2017 highest)", "text": "November and December drive peak annual revenue, led by 2017 (~118k in Nov)." }
+    ],
+    "mdAnchor": "512-time-series--seasonality-analysis"
+  },
+  {
+    "id": "20",
+    "file": "images/sales/20_monthly_sales_by_segment.png",
+    "title": "Monthly sales by segment",
+    "section": "5.12 Time-series & seasonality",
+    "tags": ["seasonality", "segment"],
+    "caption": "Three stacked panels showing monthly total sales by year and 4-year average separately for Consumer, Corporate, and Home Office.",
+    "insight": "Consumer drives the seasonal peaks; Corporate and Home Office are steadier, with a slight January dip.",
+    "story": "Splitting seasonality by customer segment explains who creates the swings: Consumer accounts for the dramatic September and November–December surges, whereas Corporate and Home Office follow much steadier business-driven purchasing cycles with only a mild January dip.",
+    "alt": "Three vertically stacked line charts showing monthly sales by year for Consumer, Corporate, and Home Office segments.",
+    "readLikeThis": [
+      "All three panels share the same y-axis scale so you can directly compare magnitude and volatility.",
+      "Notice Consumer's pronounced Q3/Q4 spikes compared to flatter Corporate and Home Office lines."
+    ],
+    "caveat": {
+      "text": "Panel order depends on first-appearance order of segments in the dataset rather than an explicit fixed list.",
+      "reviewItemId": "sales-r6"
+    },
+    "codeSnippet": {
+      "lang": "python",
+      "code": "for i in range(3):\n    monthly_sales = df_time[df_time.Segment == segments[i]].groupby(['Year', 'Month'])['Sales'].sum().reset_index()"
+    },
+    "relatedFindings": ["sales-f7", "sales-f8"],
+    "mdAnchor": "512-time-series--seasonality-analysis"
+  }
+]

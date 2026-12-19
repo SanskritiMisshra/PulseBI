@@ -1,0 +1,119 @@
+[
+  {
+    "id": "customer-r1",
+    "number": 1,
+    "issue": "Placeholder column df['column_name'] executed directly",
+    "where": "Cell 17 (§4.7)",
+    "impact": "Crashes with KeyError: 'column_name' traceback left in the notebook.",
+    "fix": "Delete the cell, or loop over real numeric columns from df.",
+    "severity": "High"
+  },
+  {
+    "id": "customer-r2",
+    "number": 2,
+    "issue": "Step 6 first draft uses non-existent columns product_name, product_category, order_date; no product-name column exists",
+    "where": "Cell 20 (§4.10)",
+    "impact": "Would raise KeyError immediately when executed; 'top 10 products' is impossible from this schema.",
+    "fix": "Remove the broken draft and use Product Category and Purchase Date (as in the corrected cell).",
+    "severity": "High"
+  },
+  {
+    "id": "customer-r3",
+    "number": 3,
+    "issue": "sns.heatmap(df.corr()) called on a DataFrame containing string/object columns",
+    "where": "Cell 19 — EDA (§4.9)",
+    "impact": "Crashes with ValueError: could not convert string to float in pandas ≥ 2.0.",
+    "fix": "Use df.corr(numeric_only=True).",
+    "severity": "High"
+  },
+  {
+    "id": "customer-r4",
+    "number": 4,
+    "issue": "df[col].fillna(..., inplace=True) on a column selection",
+    "where": "Cell 18 (§4.8)",
+    "impact": "Triggers FutureWarning in pandas 2.x and silently does nothing under pandas 3 Copy-on-Write.",
+    "fix": "Assign back explicitly: df[col] = df[col].fillna(...).",
+    "severity": "Medium"
+  },
+  {
+    "id": "customer-r5",
+    "number": 5,
+    "issue": "Median-fill of Returns converts all 47,382 missing values to 1.0 (\"returned\")",
+    "where": "Cell 18 (§4.8)",
+    "impact": "Inflates the return rate from 50.08 % (observed) to ≈ 59.5 %.",
+    "fix": "Treat missing Returns as its own 'unknown' category, or exclude missing rows in return-rate analysis.",
+    "severity": "High"
+  },
+  {
+    "id": "customer-r6",
+    "number": 6,
+    "issue": "Customer Age and Age duplicate each other and both enter the correlation matrix",
+    "where": "Cells 16, 26",
+    "impact": "Creates a redundant 1.0 correlation pair that clutters heatmaps and feature sets.",
+    "fix": "Drop Customer Age after verifying identity with Age.",
+    "severity": "Medium"
+  },
+  {
+    "id": "customer-r7",
+    "number": 7,
+    "issue": "Purchase Date remains a string until Cell 25, so Step 5 treats ~250,000 timestamps as a categorical count plot",
+    "where": "Cell 19 (§4.9)",
+    "impact": "Produces an unreadable / hanging plot over ~250,000 unique categories.",
+    "fix": "Convert Purchase Date to datetime first and exclude high-cardinality columns (Customer Name, Purchase Date) from count plots.",
+    "severity": "High"
+  },
+  {
+    "id": "customer-r8",
+    "number": 8,
+    "issue": "palette= passed without hue= in sns.barplot",
+    "where": "Cells 20, 25",
+    "impact": "Raises deprecation warning in seaborn ≥ 0.13.",
+    "fix": "Pass hue=<same variable>, legend=False.",
+    "severity": "Low"
+  },
+  {
+    "id": "customer-r9",
+    "number": 9,
+    "issue": "Row-level analysis of customer-level attributes (Churn, Age, Gender)",
+    "where": "Whole notebook",
+    "impact": "Heavy buyers are over-weighted; '20 % churn' is a transaction-row share, not a unique-customer share.",
+    "fix": "Aggregate to one row per Customer ID before segmentation and churn modelling (see §8 script).",
+    "severity": "High"
+  },
+  {
+    "id": "customer-r10",
+    "number": 10,
+    "issue": "Summary text has unfilled placeholders ([...top categories...], [...months...]) and pre-written unsupported claims",
+    "where": "Final markdown (§4.13, §7)",
+    "impact": "Claims like 'Quantity correlates strongly with Total Purchase Amount' were written before running any code and likely contradict §5 #8.",
+    "fix": "Run the completed script on the real CSV and replace all placeholders with verified results.",
+    "severity": "High"
+  },
+  {
+    "id": "customer-r11",
+    "number": 11,
+    "issue": "StandardScaler and KMeans imported but unused; no churn analysis exists",
+    "where": "Cell 5 (§4.3)",
+    "impact": "Two of the three stated task objectives (segments and churn risk) were never performed.",
+    "fix": "Run the completed RFM K-Means + class-weighted churn script in Explore (§8).",
+    "severity": "High"
+  },
+  {
+    "id": "customer-r12",
+    "number": 12,
+    "issue": "Repeated cells (os.listdir ×2, read_csv ×3, print(df.columns) ×2)",
+    "where": "Cells 1–10, 21–24",
+    "impact": "Debugging noise clutters notebook readability.",
+    "fix": "Remove duplicate path-discovery and data-reload cells before submission.",
+    "severity": "Low"
+  },
+  {
+    "id": "customer-r13",
+    "number": 13,
+    "issue": "Second dataset file ecommerce_customer_data_custom_ratios.csv never opened",
+    "where": "Cell 9 (§4.1)",
+    "impact": "Unclear whether the alternate file holds cleaner or different churn/return ratios.",
+    "fix": "Inspect ecommerce_customer_data_custom_ratios.csv and document its differences.",
+    "severity": "Low"
+  }
+]

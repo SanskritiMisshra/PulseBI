@@ -1,0 +1,137 @@
+[
+  {
+    "id": "traffic-r1",
+    "number": 1,
+    "issue": "The epsilon \"jitter\" is a no-op. The target is divided by 100 first, so no value equals 1.0 when replace(1.0, 1.0 − eps) runs.",
+    "where": "Target re-scaling (§6.4)",
+    "impact": "The intended \"break the ceiling\" never happens; ≥ 75 % of the target remains a constant at 0.010.",
+    "fix": "Do the replace before dividing, or (better) don't jitter at all — reformulate the ceiling target (see §14).",
+    "severity": "High"
+  },
+  {
+    "id": "traffic-r2",
+    "number": 2,
+    "issue": "Balanced data frames are never used. df_balanced is created twice (over- and under-sampling) and then ignored.",
+    "where": "Cells 15–17 (§6.2)",
+    "impact": "Dead code that confuses readers; defining classes on a continuous target also duplicates 227 rows ≈ 8×.",
+    "fix": "Remove dead resampling cells, or build a proper binary target (Conversion Rate < 1.0).",
+    "severity": "Medium"
+  },
+  {
+    "id": "traffic-r3",
+    "number": 3,
+    "issue": "Residual plot uses the wrong predictions: plt.scatter(y_pred, residuals) plots leftover SVR y_pred instead of rf_pred.",
+    "where": "Residual analysis (chart 08)",
+    "impact": "Invalidates the residual diagnostic — mixes SVR x-values (single vertical column at ≈ 0.00672) with Random Forest residuals.",
+    "fix": "Use rf_pred for the x-axis: plt.scatter(rf_pred, residuals).",
+    "severity": "High"
+  },
+  {
+    "id": "traffic-r4",
+    "number": 4,
+    "issue": "The written summary contradicts the executed outputs (RF R² 0.1845 vs 0.1550 benchmark vs 0.22 seeded; GB 0.1988 vs 0.1986).",
+    "where": "Cells 37, 40, 48, 52, 67",
+    "impact": "Reported metrics in the summary table do not reproduce from the executed cells.",
+    "fix": "Regenerate the summary table from results_df programmatically with fixed random seeds.",
+    "severity": "High"
+  },
+  {
+    "id": "traffic-r5",
+    "number": 5,
+    "issue": "Summary mentions work not in the notebook — infinite-value imputation, MinMaxScaler, interaction terms, rolling statistics, temporal context.",
+    "where": "Written summary (§12)",
+    "impact": "Overstates the engineering performed; the dataset has zero nulls and no timestamp column.",
+    "fix": "Rewrite the summary to match the actual executed code.",
+    "severity": "High"
+  },
+  {
+    "id": "traffic-r6",
+    "number": 6,
+    "issue": "Feature-importance claim is inaccurate: summary cites session duration, page views and previous visits, whereas chart 07 shows Time on Page, Session Duration, Bounce Rate.",
+    "where": "Cell 54 vs Cell 67 (chart 07)",
+    "impact": "Leads to the wrong business conclusion about which levers matter most.",
+    "fix": "Quote the feature importance plot directly (Time on Page ≈ 0.30, Session Duration ≈ 0.29, Bounce Rate ≈ 0.17).",
+    "severity": "High"
+  },
+  {
+    "id": "traffic-r7",
+    "number": 7,
+    "issue": "The target is essentially censored/bounded: ≈ 88.65 % of rows sit exactly at the 100 % cap.",
+    "where": "Describe table, scatter plot (chart 04)",
+    "impact": "Plain regression is poorly suited; MAPE ≈ 2.5 % looks deceptively strong purely due to the narrow target range.",
+    "fix": "Model as a two-stage problem or binary classifier predicting \"below cap\" (Conversion Rate < 1.0).",
+    "severity": "High"
+  },
+  {
+    "id": "traffic-r8",
+    "number": 8,
+    "issue": "\"Random Forest is the best\" is not what the executed benchmark shows (Gradient Boosting scored highest R² 0.1986; XGBoost lowest MAPE 2.557 %).",
+    "where": "Cell 38 (§8.2)",
+    "impact": "Model selection rationale does not align with the executed benchmark table.",
+    "fix": "Choose the final model using 5-fold cross-validation scores with tuned hyper-parameters.",
+    "severity": "Medium"
+  },
+  {
+    "id": "traffic-r9",
+    "number": 9,
+    "issue": "LabelEncoder applied before OneHotEncoder; integer-encoded Traffic Source included in Pearson heatmap.",
+    "where": "Cells 30, 43 (chart 05)",
+    "impact": "Redundant preprocessing and a meaningless Pearson correlation for a nominal category.",
+    "fix": "Keep Traffic Source as original strings and let OneHotEncoder inside ColumnTransformer handle it.",
+    "severity": "Medium"
+  },
+  {
+    "id": "traffic-r10",
+    "number": 10,
+    "issue": "SVR was run on unscaled features and a 0.01-scale target (default ε = 0.1).",
+    "where": "Benchmark loop (R² = −31.58)",
+    "impact": "Unfair benchmark — SVR collapsed to predicting a near-constant.",
+    "fix": "Wrap SVR in a Pipeline with StandardScaler and TransformedTargetRegressor.",
+    "severity": "Medium"
+  },
+  {
+    "id": "traffic-r11",
+    "number": 11,
+    "issue": "MSE printed with 4 decimals → 0.0000 for every model.",
+    "where": "Cell 37",
+    "impact": "MSE column carries zero visual information on a 0.01-scale target.",
+    "fix": "Print MSE in scientific notation (e.g. 2.445e-07) or keep the target on its natural 0–1 scale.",
+    "severity": "Low"
+  },
+  {
+    "id": "traffic-r12",
+    "number": 12,
+    "issue": "Single random 80/20 split used for 6-model comparison; no hyperparameter tuning.",
+    "where": "Cell 36 (§8.1)",
+    "impact": "High variance across splits (5-fold CV R² swings from 0.145 to 0.343).",
+    "fix": "Compare all candidate models with the same 5-fold cross-validation split.",
+    "severity": "Medium"
+  },
+  {
+    "id": "traffic-r13",
+    "number": 13,
+    "issue": "Plot label says \"seconds\" for Session Duration with no data dictionary confirming units.",
+    "where": "Cell 29 (chart 04)",
+    "impact": "Possible unit mislabelling (values 0–20.29 look more like minutes).",
+    "fix": "Confirm exact units against the original dataset dictionary before publishing labels.",
+    "severity": "Low"
+  },
+  {
+    "id": "traffic-r14",
+    "number": 14,
+    "issue": "kagglehub imported but unused; file name in code is website_wata.csv.",
+    "where": "Cells 5–6",
+    "impact": "Minor clutter / cosmetic.",
+    "fix": "Remove unused kagglehub import.",
+    "severity": "Low"
+  },
+  {
+    "id": "traffic-r15",
+    "number": 15,
+    "issue": "Shapiro–Wilk normality test on residuals reported as a pass/fail criterion for a Random Forest.",
+    "where": "Cell 59 (§10.5)",
+    "impact": "Misinterprets linear-regression assumptions as requirements for tree ensembles.",
+    "fix": "Note that residual normality is informational only for Random Forests.",
+    "severity": "Low"
+  }
+]
