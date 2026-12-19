@@ -1,6 +1,7 @@
 export type ProjectSlug = "sales" | "traffic" | "customer";
 
 export type ProjectTab =
+  | "dashboard"
   | "overview"
   | "gallery"
   | "notebook-health"
@@ -12,7 +13,7 @@ export type ProjectTab =
   | "downloads";
 
 export type ThemeMode = "dark" | "light";
-export type CorbelPalette = "accent" | "mono" | "sage";
+export type CorbelPalette = "mono" | "pastel" | "ocean" | "sage";
 export type GalleryLayout = "grid" | "masonry" | "list";
 export type ReviewSeverity = "High" | "Medium" | "Low";
 

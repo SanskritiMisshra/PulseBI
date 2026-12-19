@@ -1,13 +1,15 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { isProjectSlug } from "@/data/projects";
-import { HomePage } from "@/pages/HomePage";
 import { ProjectLayout } from "@/pages/ProjectLayout";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 
 // Route-level code splitting for heavy libraries (Recharts, Markdown, PDF.js, JSZip, Zoom)
-const OverviewPage = lazy(() =>
-  import("@/pages/OverviewPage").then((m) => ({ default: m.OverviewPage })),
+const DashboardPage = lazy(() =>
+  import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
+);
+const SettingsPage = lazy(() =>
+  import("@/pages/SettingsPage").then((m) => ({ default: m.SettingsPage })),
 );
 const ComparePage = lazy(() =>
   import("@/pages/ComparePage").then((m) => ({ default: m.ComparePage })),
@@ -44,10 +46,11 @@ function RouteSkeleton() {
   return (
     <div className="grid gap-4" aria-busy="true" aria-label="Loading view">
       <div className="cb-pane h-32 animate-pulse" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="cb-pane h-48 animate-pulse" />
-        <div className="cb-pane h-48 animate-pulse" />
-        <div className="cb-pane h-48 animate-pulse" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="cb-pane h-40 animate-pulse" />
+        <div className="cb-pane h-40 animate-pulse" />
+        <div className="cb-pane h-40 animate-pulse" />
+        <div className="cb-pane h-40 animate-pulse" />
       </div>
     </div>
   );
@@ -63,7 +66,7 @@ function ProjectRoute({
   tab,
 }: {
   tab:
-    | "overview"
+    | "dashboard"
     | "gallery"
     | "notebook-health"
     | "story"
@@ -84,8 +87,8 @@ function ProjectRoute({
   }
 
   switch (tab) {
-    case "overview":
-      return <OverviewPage project={project} />;
+    case "dashboard":
+      return <DashboardPage project={project} />;
     case "gallery":
       return <GalleryPage project={project} />;
     case "notebook-health":
@@ -109,13 +112,16 @@ export function AppRoutes() {
   return (
     <Suspense fallback={<RouteSkeleton />}>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        {/* Land directly on the first project's Dashboard (vertical page #1) */}
+        <Route path="/" element={<Navigate to="/sales/dashboard" replace />} />
         <Route path="/compare" element={<ComparePage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="/about" element={<AboutPage />} />
 
         <Route path="/:project" element={<ProjectGuard />}>
-          <Route index element={<Navigate to="overview" replace />} />
-          <Route path="overview" element={<ProjectRoute tab="overview" />} />
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<ProjectRoute tab="dashboard" />} />
+          <Route path="overview" element={<Navigate to="../dashboard" replace />} />
           <Route path="gallery" element={<ProjectRoute tab="gallery" />} />
           <Route path="gallery/:chartId" element={<ProjectRoute tab="gallery" />} />
           <Route path="notebook-health" element={<ProjectRoute tab="notebook-health" />} />

@@ -13,11 +13,11 @@ export function NotFoundPage() {
       <span className="cb-faint font-mono text-xs font-bold uppercase tracking-widest">404</span>
       <RiseTitle text="Route not found" className="text-2xl" />
       <p className="cb-muted text-sm">
-        That dashboard view doesn&apos;t exist — jump back to the portfolio overview to explore all three projects.
+        That dashboard view doesn&apos;t exist — jump back to the Sales Dashboard to explore all three projects.
       </p>
-      <Link to="/" className="cb-btn cb-btn-ink mt-2">
+      <Link to="/sales/dashboard" className="cb-btn cb-btn-ink mt-2">
         <ArrowLeft size={15} />
-        Back to Home
+        Back to Dashboard
       </Link>
     </div>
   );

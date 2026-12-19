@@ -6,10 +6,11 @@ const SHORTCUT_GROUPS = [
   {
     title: "Navigation",
     items: [
-      { keys: ["1", "2", "3"], desc: "Switch to Sales, Traffic, or Customer project (keeps tab)" },
+      { keys: ["1", "2", "3", "4"], desc: "Switch horizontally: Sales, Traffic, Customer, or Compare" },
+      { keys: ["d"], desc: "Open Dashboard (first vertical page)" },
       { keys: ["g"], desc: "Open Gallery (or Notebook Health for Customer)" },
-      { keys: ["o"], desc: "Open Overview tab" },
       { keys: ["c"], desc: "Open Compare page (or Compare mode in Gallery)" },
+      { keys: [","], desc: "Open Settings (Profile, Palettes, Theme)" },
       { keys: ["/", "Ctrl+K"], desc: "Open global search & command palette" },
       { keys: ["t"], desc: "Toggle Dark / Light theme" },
       { keys: ["?"], desc: "Open or close this shortcuts guide" },

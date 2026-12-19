@@ -112,7 +112,7 @@ export function ComparePage() {
                         {p.short}
                       </span>
                       <Link
-                        to={`/${p.slug}/overview`}
+                        to={`/${p.slug}/dashboard`}
                         className="cb-muted inline-flex items-center gap-1 text-xs font-semibold hover:text-[var(--cb-text)]"
                       >
                         Open
@@ -155,8 +155,8 @@ export function ComparePage() {
             </div>
             <p className="cb-muted mt-2 text-xs leading-relaxed">{p.headline}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link to={`/${p.slug}/overview`} className="cb-btn cb-btn-sm">
-                Overview
+              <Link to={`/${p.slug}/dashboard`} className="cb-btn cb-btn-sm">
+                Dashboard
               </Link>
               <Link
                 to={`/${p.slug}/${p.slug === "customer" ? "notebook-health" : "gallery"}`}

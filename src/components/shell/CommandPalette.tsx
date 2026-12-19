@@ -13,6 +13,7 @@ import {
   Keyboard,
   Moon,
   Search,
+  Settings,
   Sun,
   X,
 } from "lucide-react";
@@ -238,13 +239,22 @@ export function CommandPalette() {
                     heading="Jump to Project"
                     className="mb-2 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--cb-faint)]"
                   >
-                    <Command.Item
-                      onSelect={() => go("/")}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm aria-selected:bg-[var(--cb-well)]"
-                    >
-                      <Compass size={15} className="cb-muted" />
-                      <span>Home — Portfolio Overview</span>
-                    </Command.Item>
+                    {PROJECTS_LIST.map((p) => (
+                      <Command.Item
+                        key={p.slug}
+                        onSelect={() => go(`/${p.slug}/dashboard`)}
+                        className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm aria-selected:bg-[var(--cb-well)]"
+                      >
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ background: p.accent }}
+                        />
+                        <span className="font-medium">{p.name} — Dashboard</span>
+                        <span className="cb-faint ml-auto text-xs">
+                          {p.chartCount > 0 ? `${p.chartCount} visuals` : "Audit"}
+                        </span>
+                      </Command.Item>
+                    ))}
                     <Command.Item
                       onSelect={() => go("/compare")}
                       className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm aria-selected:bg-[var(--cb-well)]"
@@ -252,20 +262,13 @@ export function CommandPalette() {
                       <Compass size={15} className="cb-muted" />
                       <span>Compare — Side-by-side 3 projects</span>
                     </Command.Item>
-                    {PROJECTS_LIST.map((p) => (
-                      <Command.Item
-                        key={p.slug}
-                        onSelect={() => go(`/${p.slug}/overview`)}
-                        className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm aria-selected:bg-[var(--cb-well)]"
-                      >
-                        <span
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ background: p.accent }}
-                        />
-                        <span className="font-medium">{p.name}</span>
-                        <span className="cb-faint ml-auto text-xs">{p.chartCount} visuals</span>
-                      </Command.Item>
-                    ))}
+                    <Command.Item
+                      onSelect={() => go("/settings")}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm aria-selected:bg-[var(--cb-well)]"
+                    >
+                      <Settings size={15} className="cb-muted" />
+                      <span>Settings — Profile, Palettes &amp; Theme</span>
+                    </Command.Item>
                   </Command.Group>
 
                   <Command.Group

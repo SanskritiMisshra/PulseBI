@@ -11,6 +11,19 @@ import { useProgressStore } from "@/store/progress";
 import { useUiStore } from "@/store/ui";
 import { STRINGS } from "@/content/strings";
 
+const PAGE_TITLES: Record<ProjectTab, string> = {
+  dashboard: "Dashboard",
+  overview: "Dashboard",
+  gallery: "Chart Gallery",
+  "notebook-health": "Notebook Health",
+  story: "Data Story",
+  explore: "Interactive Explore",
+  writeup: "Full Write-up",
+  review: "Critical Review",
+  report: "PDF Report",
+  downloads: "Downloads",
+};
+
 export function ProjectLayout({ project }: { project: ProjectSlug }) {
   const proj = getProject(project);
   const location = useLocation();
@@ -23,42 +36,35 @@ export function ProjectLayout({ project }: { project: ProjectSlug }) {
   const recordVisit = useProgressStore((s) => s.recordVisit);
 
   const parts = location.pathname.replace(/^\/+/, "").split("/");
-  const activeTab = (parts[1] || "overview") as ProjectTab;
+  const rawTab = (parts[1] || "dashboard") as ProjectTab;
+  const activeTab: ProjectTab = rawTab === "overview" ? "dashboard" : rawTab;
 
   useEffect(() => {
     setLastTab(project, activeTab);
     recordVisit({
       path: `/${project}/${activeTab}`,
-      label: `${proj.short} · ${activeTab.replace("-", " ")}`,
+      label: `${proj.short} · ${PAGE_TITLES[activeTab] ?? activeTab}`,
       project,
     });
   }, [activeTab, proj.short, project, recordVisit, setLastTab]);
 
-  const tabItems: PillItem<ProjectTab>[] =
-    project === "customer"
-      ? [
-          { id: "overview", label: STRINGS.tabs.overview },
-          { id: "notebook-health", label: STRINGS.tabs.notebookHealth },
-          { id: "explore", label: STRINGS.tabs.explore },
-          { id: "writeup", label: STRINGS.tabs.writeup },
-          { id: "review", label: STRINGS.tabs.review, count: 13 },
-          { id: "report", label: STRINGS.tabs.report },
-          { id: "downloads", label: STRINGS.tabs.downloads },
-        ]
-      : [
-          { id: "overview", label: STRINGS.tabs.overview },
-          { id: "gallery", label: STRINGS.tabs.gallery, count: proj.chartCount },
-          { id: "story", label: STRINGS.tabs.story },
-          { id: "explore", label: STRINGS.tabs.explore },
-          { id: "writeup", label: STRINGS.tabs.writeup },
-          { id: "review", label: STRINGS.tabs.review, count: project === "sales" ? 10 : 15 },
-          { id: "report", label: STRINGS.tabs.report },
-          { id: "downloads", label: STRINGS.tabs.downloads },
-        ];
+  // Inline Corbel glass PillTabs beside RiseTitle ONLY for paired sub-views
+  let subViewTabs: PillItem<ProjectTab>[] | null = null;
+  if (project !== "customer" && (activeTab === "gallery" || activeTab === "story")) {
+    subViewTabs = [
+      { id: "gallery", label: "Gallery", count: proj.chartCount },
+      { id: "story", label: "Story" },
+    ];
+  } else if (activeTab === "report" || activeTab === "downloads") {
+    subViewTabs = [
+      { id: "report", label: "Report PDF" },
+      { id: "downloads", label: "Downloads" },
+    ];
+  }
 
   return (
     <div className="grid gap-5">
-      {/* Persistent Customer Audit Banner (§10.3 — dismissible per session, returns on reload) */}
+      {/* Persistent Customer Audit Banner (dismissible per session, returns on reload) */}
       {project === "customer" && !auditDismissed && (
         <div
           role="note"
@@ -80,23 +86,37 @@ export function ProjectLayout({ project }: { project: ProjectSlug }) {
         </div>
       )}
 
-      {/* Corbel Page Head: RiseTitle + Status Pill */}
+      {/* Clean Corbel Page Head: Page RiseTitle + optional inline glass sub-view PillTabs + progress pill */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="mb-1 flex flex-wrap items-center gap-2">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-              style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              {proj.domain}
-            </span>
-            <span className="cb-faint text-xs font-medium">{proj.datasetRowsCols}</span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+          <div className="min-w-0">
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                {proj.name}
+              </span>
+              <span className="cb-faint text-xs font-medium">{proj.datasetRowsCols}</span>
+            </div>
+            <RiseTitle key={`${project}-${activeTab}`} text={PAGE_TITLES[activeTab] ?? "Dashboard"} />
           </div>
-          <RiseTitle key={project} text={proj.name} />
+
+          {subViewTabs && (
+            <div className="no-print self-end pb-0.5">
+              <PillTabs<ProjectTab>
+                variant="glass"
+                label={`${proj.short} sub-view switcher`}
+                value={activeTab}
+                onSelect={(tab) => navigate(`/${project}/${tab}`)}
+                items={subViewTabs}
+              />
+            </div>
+          )}
         </div>
 
-        {/* Honest static status pill (Corbel top-right badge rhythm) */}
+        {/* Honest static status pill */}
         <div className="inline-flex items-center gap-2 rounded-full border border-[var(--cb-line)] bg-[var(--cb-glass-2)] px-3.5 py-1.5 text-xs font-semibold">
           <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
           {proj.chartCount > 0 ? (
@@ -109,18 +129,7 @@ export function ProjectLayout({ project }: { project: ProjectSlug }) {
         </div>
       </div>
 
-      {/* Per-Project Tab Bar (Corbel glass PillTabs) */}
-      <div className="no-print flex items-center">
-        <PillTabs<ProjectTab>
-          variant="glass"
-          label={`${proj.short} dashboard tabs`}
-          value={activeTab}
-          onSelect={(tab) => navigate(`/${project}/${tab}`)}
-          items={tabItems}
-        />
-      </div>
-
-      {/* Active Tab Content */}
+      {/* Active Vertical Page Content */}
       <ErrorBoundary resetKey={location.pathname}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

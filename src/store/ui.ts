@@ -2,9 +2,10 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CorbelPalette, GalleryLayout, ProjectSlug, ProjectTab, ThemeMode } from "@/types";
 import type { ToastMessage } from "@/components/ui/corbel-primitives";
+import { SITE_CONFIG } from "@/site.config";
 
 function getInitialTheme(): ThemeMode {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
     const raw = window.localStorage.getItem("pulsebi-ui");
     if (raw) {
@@ -13,25 +14,36 @@ function getInitialTheme(): ThemeMode {
         return parsed.state.theme;
       }
     }
-    if (window.matchMedia?.("(prefers-color-scheme: light)").matches) {
-      return "light";
+    if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
+      return "dark";
     }
   } catch {
     // ignore storage errors
   }
-  return "dark";
+  return "light";
+}
+
+export interface ProfileSettings {
+  ownerName: string;
+  ownerEmail: string;
+  appName: string;
+  tagline: string;
+  github: string;
+  linkedin: string;
 }
 
 interface UiState {
   theme: ThemeMode;
   palette: CorbelPalette;
   galleryLayout: GalleryLayout;
-  galleryDensity: number; // 1 (compact) to 3 (spacious)
+  galleryDensity: number;
   darkAdaptCharts: boolean;
   reducedMotionOverride: boolean;
+  lastProject: ProjectSlug;
   lastTab: Partial<Record<ProjectSlug, ProjectTab>>;
   lastPdfPage: Partial<Record<ProjectSlug, number>>;
   firstVisitHintSeen: boolean;
+  profile: ProfileSettings;
 
   // Ephemeral UI state (not persisted)
   auditBannerDismissed: boolean;
@@ -47,8 +59,10 @@ interface UiState {
   setGalleryDensity: (density: number) => void;
   setDarkAdaptCharts: (v: boolean) => void;
   setReducedMotionOverride: (v: boolean) => void;
+  setLastProject: (project: ProjectSlug) => void;
   setLastTab: (project: ProjectSlug, tab: ProjectTab) => void;
   setLastPdfPage: (project: ProjectSlug, page: number) => void;
+  setProfile: (patch: Partial<ProfileSettings>) => void;
   dismissFirstVisitHint: () => void;
   dismissAuditBanner: () => void;
   setCommandPaletteOpen: (v: boolean) => void;
@@ -62,14 +76,23 @@ export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
       theme: getInitialTheme(),
-      palette: "accent",
+      palette: "pastel",
       galleryLayout: "grid",
       galleryDensity: 2,
       darkAdaptCharts: false,
       reducedMotionOverride: false,
+      lastProject: "sales",
       lastTab: {},
       lastPdfPage: {},
       firstVisitHintSeen: false,
+      profile: {
+        ownerName: SITE_CONFIG.ownerName,
+        ownerEmail: SITE_CONFIG.links.email || "sanskriti@pulsebi.dev",
+        appName: SITE_CONFIG.appName,
+        tagline: SITE_CONFIG.tagline,
+        github: SITE_CONFIG.links.github || "https://github.com/SanskritiMisshra/PulseBI",
+        linkedin: SITE_CONFIG.links.linkedin || "",
+      },
 
       auditBannerDismissed: false,
       commandPaletteOpen: false,
@@ -84,10 +107,13 @@ export const useUiStore = create<UiState>()(
       setGalleryDensity: (galleryDensity) => set({ galleryDensity }),
       setDarkAdaptCharts: (darkAdaptCharts) => set({ darkAdaptCharts }),
       setReducedMotionOverride: (reducedMotionOverride) => set({ reducedMotionOverride }),
+      setLastProject: (lastProject) => set({ lastProject }),
       setLastTab: (project, tab) =>
         set((s) => ({ lastTab: { ...s.lastTab, [project]: tab } })),
       setLastPdfPage: (project, page) =>
         set((s) => ({ lastPdfPage: { ...s.lastPdfPage, [project]: page } })),
+      setProfile: (patch) =>
+        set((s) => ({ profile: { ...s.profile, ...patch } })),
       dismissFirstVisitHint: () => set({ firstVisitHintSeen: true }),
       dismissAuditBanner: () => set({ auditBannerDismissed: true }),
       setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
@@ -111,9 +137,11 @@ export const useUiStore = create<UiState>()(
         galleryDensity: s.galleryDensity,
         darkAdaptCharts: s.darkAdaptCharts,
         reducedMotionOverride: s.reducedMotionOverride,
+        lastProject: s.lastProject,
         lastTab: s.lastTab,
         lastPdfPage: s.lastPdfPage,
         firstVisitHintSeen: s.firstVisitHintSeen,
+        profile: s.profile,
       }),
     },
   ),

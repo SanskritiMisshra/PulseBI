@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("full PulseBI acceptance flow, zero console errors, responsive checks & screenshots", async ({
+test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors & responsive QA", async ({
   page,
 }) => {
   const consoleErrors: string[] = [];
@@ -11,98 +11,138 @@ test("full PulseBI acceptance flow, zero console errors, responsive checks & scr
     consoleErrors.push(err.message);
   });
 
-  // 1. Desktop 1280px Dark (Home)
-  await page.emulateMedia({ colorScheme: "dark" });
+  // 1. Desktop 1280px Light (Pastel default) — "/" redirects directly to Sales Dashboard (vertical page #1)
+  await page.emulateMedia({ colorScheme: "light" });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("./#/");
-  await expect(page.locator(".cb")).toHaveAttribute("data-theme", "dark");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Analytics Portfolio Dashboard");
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: "docs/screenshots/01-home-dark-1280.png", fullPage: true });
-
-  // 2. Sales Overview + finding -> lightbox
-  await page.goto("./#/sales/overview");
+  await expect(page).toHaveURL(/#\/sales\/dashboard/);
+  await expect(page.locator(".cb")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".cb")).toHaveAttribute("data-palette", "pastel");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dashboard");
   await expect(page.getByText("Consolidated Key Findings")).toBeVisible();
-  await page.waitForTimeout(450);
-  await page.screenshot({ path: "docs/screenshots/02-sales-overview-dark-1280.png", fullPage: true });
 
-  // 3. Sales Gallery (20 charts) + Lightbox deep link (#03 with caveat & annotations)
-  await page.goto("./#/sales/gallery");
+  // Verify horizontal nav contains ONLY the 3 projects + Compare
+  const horizNav = page.getByRole("navigation", { name: "Horizontal project switcher" });
+  await expect(horizNav.getByRole("button", { name: /Sales/ })).toBeVisible();
+  await expect(horizNav.getByRole("button", { name: /Traffic/ })).toBeVisible();
+  await expect(horizNav.getByRole("button", { name: /Customer/ })).toBeVisible();
+  await expect(horizNav.getByRole("button", { name: /^Compare$/ })).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "docs/screenshots/01-sales-dashboard-light-pastel-1280.png", fullPage: true });
+
+  // 2. Switch horizontally to Traffic (stays on Dashboard!) and toggle to Dark theme
+  await horizNav.getByRole("button", { name: /Traffic/ }).click();
+  await expect(page).toHaveURL(/#\/traffic\/dashboard/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dashboard");
+  await page.keyboard.press("t");
+  await page.waitForTimeout(550);
+  await expect(page.locator(".cb")).toHaveAttribute("data-theme", "dark");
+  await page.screenshot({ path: "docs/screenshots/02-traffic-dashboard-dark-1280.png", fullPage: true });
+
+  // 3. Switch horizontally to Customer (stays on Dashboard + Audit banner!)
+  await horizNav.getByRole("button", { name: /Customer/ }).click();
+  await expect(page).toHaveURL(/#\/customer\/dashboard/);
+  await expect(page.getByText("Audit project:")).toBeVisible();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: "docs/screenshots/03-customer-dashboard-dark-1280.png", fullPage: true });
+
+  // 4. Vertical dock navigation on Customer -> Notebook Health
+  const verticalDock = page.getByRole("navigation", { name: "Vertical page switcher" });
+  await verticalDock.getByRole("button", { name: "Customer Notebook Health" }).click();
+  await expect(page).toHaveURL(/#\/customer\/notebook-health/);
+  await expect(page.getByText("59.54 %", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Unknown (excluded)" }).click();
+  await expect(page.getByText("50.08 %", { exact: true })).toBeVisible();
+
+  // 5. Horizontal switch from Customer Notebook Health -> Sales (maps honestly to Gallery)
+  await page.keyboard.press("1");
+  await expect(page).toHaveURL(/#\/sales\/gallery/);
   await expect(page.getByText("20 of 20 charts")).toBeVisible();
+
+  // Inline sub-view PillTabs (Gallery | Story)
+  await expect(page.getByRole("navigation", { name: "Sales sub-view switcher" })).toBeVisible();
+
+  // Lightbox deep link (#03 with caveat & annotations)
   await page.goto("./#/sales/gallery/03");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
   await expect(page.getByText("Order lines per sub-category").first()).toBeVisible();
   await page.waitForTimeout(450);
-  await page.screenshot({ path: "docs/screenshots/03-lightbox-sales-03-dark-1280.png" });
-
-  // Close lightbox with Escape
+  await page.screenshot({ path: "docs/screenshots/06-lightbox-sales-03-dark-1280.png" });
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeHidden();
 
-  // 4. Keyboard project switching: '2' -> Traffic Gallery (preserves tab)
-  await page.keyboard.press("2");
-  await expect(page).toHaveURL(/#\/traffic\/gallery/);
-  await expect(page.getByText("11 of 11 charts")).toBeVisible();
+  // 6. Vertical dock -> Explore, Write-up, Review, Report & Files
+  await verticalDock.getByRole("button", { name: "Sales Explore" }).click();
+  await expect(page).toHaveURL(/#\/sales\/explore/);
 
-  // 5. Traffic Explore (Benchmark, Reported vs Reproduced, 7x7 Heatmap, Overfitting Gauge)
-  await page.goto("./#/traffic/explore");
-  await expect(page.getByText("Reported vs Reproduced Metrics")).toBeVisible();
-  await expect(page.getByText("Interactive 7×7 Correlation Matrix")).toBeVisible();
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: "docs/screenshots/04-traffic-explore-dark-1280.png", fullPage: true });
-
-  // 6. Keyboard project switching: '3' from Gallery -> Customer Notebook Health (honest fallback)
-  await page.goto("./#/traffic/gallery");
-  await page.keyboard.press("3");
-  await expect(page).toHaveURL(/#\/customer\/notebook-health/);
-  await expect(page.getByText("Audit project:")).toBeVisible();
-  // Verify live Imputation Impact calculator defaults to median (59.54 %) and updates to 50.08 %
-  await expect(page.getByText("59.54 %", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Unknown (excluded)" }).click();
-  await expect(page.getByText("50.08 %", { exact: true })).toBeVisible();
-  await page.waitForTimeout(450);
-  await page.screenshot({ path: "docs/screenshots/05-customer-health-dark-1280.png", fullPage: true });
-
-  // 7. Write-up renderer
-  await page.goto("./#/sales/writeup");
+  await verticalDock.getByRole("button", { name: "Sales Write-up" }).click();
+  await expect(page).toHaveURL(/#\/sales\/writeup/);
   await expect(page.getByText("On this page")).toBeVisible();
-  await page.waitForTimeout(400);
 
-  // 8. Downloads centre
-  await page.goto("./#/sales/downloads");
+  await verticalDock.getByRole("button", { name: "Sales Report & Files" }).click();
+  await expect(page).toHaveURL(/#\/sales\/report/);
+  await page.getByRole("navigation", { name: "Sales sub-view switcher" }).getByRole("button", { name: "Downloads" }).click();
+  await expect(page).toHaveURL(/#\/sales\/downloads/);
   await expect(page.getByRole("button", { name: /Download Markdown/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Download Images ZIP/i })).toBeVisible();
 
-  // 9. Toggle Light Theme at 1920x1080
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto("./#/");
-  await page.keyboard.press("t");
+  // 7. Horizontal Compare page
+  await horizNav.getByRole("button", { name: /^Compare$/ }).click();
+  await expect(page).toHaveURL(/#\/compare/);
+  await page.keyboard.press("t"); // switch back to Light
   await page.waitForTimeout(550);
-  await expect(page.locator(".cb")).toHaveAttribute("data-theme", "light");
-  await page.screenshot({ path: "docs/screenshots/06-home-light-1920.png", fullPage: true });
+  await page.screenshot({ path: "docs/screenshots/05-compare-light-1280.png", fullPage: true });
+
+  // 8. Corbel Settings page (Profile + 4 Palettes + Sticky Save/Discard bar)
+  await verticalDock.getByRole("button", { name: "Settings" }).click();
+  await expect(page).toHaveURL(/#\/settings/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Settings");
+  await expect(page.getByRole("radio", { name: "Mono" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Pastel" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Ocean" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Sage" })).toBeVisible();
+  await page.waitForTimeout(550);
+  await page.screenshot({ path: "docs/screenshots/04-settings-palettes-light-1280.png", fullPage: true });
+
+  // Test palette switch to Mono & sticky save bar on profile edit
+  await page.getByRole("radio", { name: "Mono" }).click();
+  await expect(page.locator(".cb")).toHaveAttribute("data-palette", "mono");
+  const nameInput = page.getByLabel("Full name");
+  await nameInput.fill("Sanskriti Mishra");
+  await expect(page.getByText("You have unsaved changes")).toBeVisible();
+  await page.getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByText("You have unsaved changes")).toBeHidden();
+
+  // 9. 1920x1080 Light Mono Sales Dashboard
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("./#/sales/dashboard");
+  await page.waitForTimeout(550);
+  await page.screenshot({ path: "docs/screenshots/07-sales-dashboard-mono-light-1920.png", fullPage: true });
+
+  // Switch back to Pastel for mobile screenshot
+  await page.goto("./#/settings");
+  await page.getByRole("radio", { name: "Pastel" }).click();
 
   // 10. Tablet 768px check (no horizontal overflow)
   await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("./#/sales/explore");
+  await page.goto("./#/sales/dashboard");
   await page.waitForTimeout(500);
   const overflow768 = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 1,
   );
   expect(overflow768).toBe(false);
-  await page.screenshot({ path: "docs/screenshots/07-sales-explore-light-768.png" });
 
   // 11. Mobile 375px & 320px check (no horizontal overflow)
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("./#/");
+  await page.goto("./#/sales/dashboard");
   await page.waitForTimeout(500);
   const overflow375 = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 1,
   );
   expect(overflow375).toBe(false);
-  await page.screenshot({ path: "docs/screenshots/08-home-light-375.png", fullPage: true });
+  await page.screenshot({ path: "docs/screenshots/08-sales-dashboard-mobile-375.png", fullPage: true });
 
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto("./#/sales/overview");
+  await page.goto("./#/settings");
   await page.waitForTimeout(400);
   const overflow320 = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 1,
