@@ -1,0 +1,14 @@
+/* Bjork DistributionPlot tokens mapped directly onto PulseBI's Corbel Light/Dark & Palette variables */
+:root {
+  --bjork-bg: var(--cb-surface);
+  --bjork-stage: var(--cb-surface);
+  --bjork-text: var(--cb-text);
+  --bjork-text-soft: var(--cb-muted);
+  --bjork-text-muted: var(--cb-muted);
+  --bjork-text-faint: var(--cb-faint);
+  --bjork-hair: var(--cb-line);
+  --bjork-accent: var(--accent, var(--cb-primary));
+  --bjork-accent-ink: var(--accent, var(--cb-primary-ink));
+  --bjork-accent-fill: var(--accent, var(--cb-pill));
+  --bjork-accent-foreground: #0b0f17;
+}

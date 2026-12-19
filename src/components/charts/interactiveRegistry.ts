@@ -12,6 +12,12 @@ import {
   TrafficActualPredScatterChart,
   TrafficDurationScatterChart,
 } from "./InteractiveScatterCharts";
+import {
+  SalesDiscountDistChart,
+  TrafficDurationDistChart,
+  TrafficErrorDistChart,
+  TrafficPageViewsDistChart,
+} from "./InteractiveDistributionCharts";
 
 export interface InteractiveChartEntry {
   kindLabel: string;
@@ -48,9 +54,21 @@ const REGISTRY: Record<string, InteractiveChartEntry> = {
     kindLabel: "Interactive Pie",
     Component: SalesDiscountPieChart,
   },
+  "sales:12": {
+    kindLabel: "Distribution Plot",
+    Component: SalesDiscountDistChart,
+  },
   "sales:17": {
     kindLabel: "Scatter Brush",
     Component: SalesSegmentScatterChart,
+  },
+  "traffic:01": {
+    kindLabel: "Distribution Plot",
+    Component: TrafficPageViewsDistChart,
+  },
+  "traffic:03": {
+    kindLabel: "Distribution Plot",
+    Component: TrafficDurationDistChart,
   },
   "traffic:04": {
     kindLabel: "Scatter Brush",
@@ -59,6 +77,10 @@ const REGISTRY: Record<string, InteractiveChartEntry> = {
   "traffic:09": {
     kindLabel: "Scatter Brush",
     Component: TrafficActualPredScatterChart,
+  },
+  "traffic:10": {
+    kindLabel: "Distribution Plot",
+    Component: TrafficErrorDistChart,
   },
 };
 

@@ -58,12 +58,12 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.keyboard.press("1");
   await expect(page).toHaveURL(/#\/sales\/gallery/);
   await expect(page.getByText("20 of 20 charts")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Live \(6\)/ })).toBeVisible();
-  await page.getByRole("button", { name: /Live \(6\)/ }).click();
-  await expect(page.getByText("6 of 20 charts")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Live \(7\)/ })).toBeVisible();
+  await page.getByRole("button", { name: /Live \(7\)/ }).click();
+  await expect(page.getByText("7 of 20 charts")).toBeVisible();
   await page.waitForTimeout(450);
   await page.screenshot({ path: "docs/screenshots/09-gallery-live-pies-dark-1280.png", fullPage: true });
-  await page.getByRole("button", { name: /Live \(6\)/ }).click();
+  await page.getByRole("button", { name: /Live \(7\)/ }).click();
 
   // Inline sub-view PillTabs (Gallery | Story) -> verify Story Mode renders live interactive pie #01 and sunburst #02
   const subViewNav = page.getByRole("navigation", { name: "Sales sub-view switcher" });
@@ -108,6 +108,19 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.getByRole("button", { name: /Brush low-actual rows \(34\)/ }).click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: "docs/screenshots/15-lightbox-traffic09-scatter-dark-1280.png" });
+
+  // Traffic Lightbox deep link (#01 Bjork DistributionPlot: Page Views + KDE + Threshold)
+  await page.goto("./#/traffic/gallery/01");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(850);
+  await page.screenshot({ path: "docs/screenshots/17-lightbox-traffic01-dist-dark-1280.png" });
+
+  // Sales Lightbox deep link (#12 Bjork DistributionPlot: Discount Histogram -> 70-80% tail)
+  await page.goto("./#/sales/gallery/12");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.getByRole("button", { name: /70–80 % clearance tail/ }).click();
+  await page.waitForTimeout(850);
+  await page.screenshot({ path: "docs/screenshots/18-lightbox-sales12-dist-dark-1280.png" });
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeHidden();
   await page.goto("./#/sales/gallery");
