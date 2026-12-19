@@ -18,6 +18,10 @@ import {
   TrafficErrorDistChart,
   TrafficPageViewsDistChart,
 } from "./InteractiveDistributionCharts";
+import {
+  SalesMonthlySeasonalityChart,
+  SalesTimelineDrawdownChart,
+} from "./InteractiveDrawdownCharts";
 
 export interface InteractiveChartEntry {
   kindLabel: string;
@@ -61,6 +65,14 @@ const REGISTRY: Record<string, InteractiveChartEntry> = {
   "sales:17": {
     kindLabel: "Scatter Brush",
     Component: SalesSegmentScatterChart,
+  },
+  "sales:18": {
+    kindLabel: "Drawdown Chart",
+    Component: SalesTimelineDrawdownChart,
+  },
+  "sales:19": {
+    kindLabel: "Drawdown Chart",
+    Component: SalesMonthlySeasonalityChart,
   },
   "traffic:01": {
     kindLabel: "Distribution Plot",

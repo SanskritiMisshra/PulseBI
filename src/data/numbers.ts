@@ -156,6 +156,18 @@ export const SALES_SEASONALITY = [
   { month: "Dec", state: "peak" as const, note: "Year-end holiday surge" },
 ] as const;
 
+/**
+ * 48-month US Superstore monthly total Sales (Jan 2014 – Dec 2017) read from Chart #19
+ * (`19_monthly_sales_by_year.png`) and cross-checked against exact dataset total
+ * (9,994 × $229.858 = $2,297,201). Values MUST display with `≈`.
+ */
+export const SALES_MONTHLY_BY_YEAR: Record<2014 | 2015 | 2016 | 2017, readonly number[]> = {
+  2014: [14237, 4520, 55691, 28295, 23648, 34595, 33946, 27909, 81777, 31453, 78629, 69546],
+  2015: [18174, 11951, 38726, 34195, 30132, 24797, 28765, 36898, 64596, 31405, 75973, 74920],
+  2016: [18542, 22979, 51716, 38750, 56988, 40345, 39262, 31115, 73410, 59688, 79412, 96999],
+  2017: [43971, 20301, 58872, 36522, 44261, 52982, 45264, 63121, 87867, 77777, 118448, 83829],
+} as const;
+
 export const SALES_TOP_CITIES = [
   { city: "New York City", state: "New York", salesLabel: "≈ $256k", approx: true },
   { city: "Los Angeles", state: "California", salesLabel: "≈ $175k", approx: true },

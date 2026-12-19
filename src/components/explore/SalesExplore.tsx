@@ -24,6 +24,7 @@ import {
 import { PROJECTS } from "@/data/projects";
 import { ChartFrame } from "./ChartFrame";
 import { SalesSubCategoryBrushPanel } from "@/components/charts/InteractiveScatterCharts";
+import { SalesExploreDrawdownPanel } from "@/components/charts/InteractiveDrawdownCharts";
 import { Land, Segmented } from "@/components/ui/corbel-primitives";
 import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
 import { cn } from "@/lib/utils";
@@ -450,8 +451,13 @@ export function SalesExplore() {
         <SalesSubCategoryBrushPanel />
       </Land>
 
+      {/* Interactive Bjork DrawdownChart: 48-Month Revenue & Seasonal Drawdowns */}
+      <Land i={6} className="cb-pane p-5 sm:p-6" label="48-month revenue and seasonal drawdowns">
+        <SalesExploreDrawdownPanel />
+      </Land>
+
       {/* Recommendations Board */}
-      <Land i={6} className="cb-pane p-5 sm:p-6" label="Business recommendations">
+      <Land i={7} className="cb-pane p-5 sm:p-6" label="Business recommendations">
         <h2 className="font-display text-lg font-bold">Business Recommendations (md §7)</h2>
         <p className="cb-faint mt-0.5 text-xs">
           Each recommendation links directly to the supporting notebook visual(s).

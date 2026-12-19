@@ -58,12 +58,12 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.keyboard.press("1");
   await expect(page).toHaveURL(/#\/sales\/gallery/);
   await expect(page.getByText("20 of 20 charts")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Live \(7\)/ })).toBeVisible();
-  await page.getByRole("button", { name: /Live \(7\)/ }).click();
-  await expect(page.getByText("7 of 20 charts")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Live \(9\)/ })).toBeVisible();
+  await page.getByRole("button", { name: /Live \(9\)/ }).click();
+  await expect(page.getByText("9 of 20 charts")).toBeVisible();
   await page.waitForTimeout(450);
   await page.screenshot({ path: "docs/screenshots/09-gallery-live-pies-dark-1280.png", fullPage: true });
-  await page.getByRole("button", { name: /Live \(7\)/ }).click();
+  await page.getByRole("button", { name: /Live \(9\)/ }).click();
 
   // Inline sub-view PillTabs (Gallery | Story) -> verify Story Mode renders live interactive pie #01 and sunburst #02
   const subViewNav = page.getByRole("navigation", { name: "Sales sub-view switcher" });
@@ -121,6 +121,12 @@ test("PulseBI 2-axis Corbel flow, Settings 4-palette check, zero console errors 
   await page.getByRole("button", { name: /70–80 % clearance tail/ }).click();
   await page.waitForTimeout(850);
   await page.screenshot({ path: "docs/screenshots/18-lightbox-sales12-dist-dark-1280.png" });
+
+  // Sales Lightbox deep link (#19 Bjork DrawdownChart: 48-Month Revenue & Seasonal Drawdowns)
+  await page.goto("./#/sales/gallery/19");
+  await expect(page.locator('[data-chart-lightbox="true"]')).toBeVisible();
+  await page.waitForTimeout(950);
+  await page.screenshot({ path: "docs/screenshots/19-lightbox-sales19-drawdown-dark-1280.png" });
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-chart-lightbox="true"]')).toBeHidden();
   await page.goto("./#/sales/gallery");
